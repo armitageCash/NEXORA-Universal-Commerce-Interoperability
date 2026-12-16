@@ -8,10 +8,9 @@ description = "NEXORA Registry (NCP-0004) — backend con rdd y PostgreSQL (Supa
 publish = false
 
 [dependencies]
-# Framework rdd (crates.io: `rdd-framework`; el alias `rdd` mantiene válidas las rutas ::rdd::... de las macros, RA-013).
-# Sin versión exacta a propósito: se fija en Cargo.lock al primer `cargo build` (RDD-SPEC §0, regla 4).
-# Los nombres de feature (`axum`, `postgres`) siguen RDD-SPEC §4.1/§12.6; confírmelos con `rdd new --database postgres`.
-rdd = { package = "rdd-framework", version = "0", default-features = false, features = ["axum", "postgres"] }
+# Framework rdd (repo rukito; paquete publicado como `rdd-framework`, alias `rdd` para rutas ::rdd::... de las macros, RA-013).
+# Fuente real: https://github.com/jhonwick20262027-boop/rukito (no publicado en crates.io).
+rdd = { package = "rdd-framework", git = "https://github.com/jhonwick20262027-boop/rukito.git", default-features = false, features = ["axum", "postgres"] }
 
 ncp-core   = { workspace = true }
 ncp-verify = { workspace = true }

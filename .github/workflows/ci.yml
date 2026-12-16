@@ -24,9 +24,8 @@ jobs:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --all -- --check
-      # registry-api depende de rdd-framework (no publicado en crates.io); se excluye hasta que esté disponible.
-      - run: cargo clippy --workspace --exclude registry-api --all-targets -- -D warnings
-      - run: cargo test --workspace --exclude registry-api
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace
 
   database:
     name: PostgreSQL (migraciones y prueba de humo)
