@@ -16,7 +16,10 @@ pub struct Digest(String);
 impl Digest {
     pub fn parse(s: &str) -> Option<Self> {
         let hex = s.strip_prefix("sha256:")?;
-        let ok = hex.len() == 64 && hex.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
+        let ok = hex.len() == 64
+            && hex
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
         ok.then(|| Self(s.to_owned()))
     }
 
@@ -65,7 +68,16 @@ impl ManifestVersion {
         if expires_at - issued_at > MAX_VALIDITY_SECS {
             return Err(ManifestError::ValidityTooLong);
         }
-        Ok(Self { entity, sequence, digest, issued_at, expires_at, profile, pq_signatures, trust_level })
+        Ok(Self {
+            entity,
+            sequence,
+            digest,
+            issued_at,
+            expires_at,
+            profile,
+            pq_signatures,
+            trust_level,
+        })
     }
 
     pub fn is_expired(&self, now: i64) -> bool {
@@ -95,18 +107,38 @@ mod tests {
     #[test]
     fn digest_format() {
         assert!(Digest::parse(&format!("sha256:{}", "a".repeat(64))).is_some());
-        assert!(Digest::parse(&format!("sha256:{}", "A".repeat(64))).is_none(), "solo minúsculas");
+        assert!(
+            Digest::parse(&format!("sha256:{}", "A".repeat(64))).is_none(),
+            "solo minúsculas"
+        );
         assert!(Digest::parse(&format!("sha256:{}", "a".repeat(63))).is_none());
         assert!(Digest::parse("md5:abc").is_none());
     }
 
     #[test]
     fn validity_rules() {
-        let mk = |seq, iss, exp| ManifestVersion::new(id(), seq, d('a'), iss, exp, SignatureProfile::SigH1, 1, TrustLevel::T1);
+        let mk = |seq, iss, exp| {
+            ManifestVersion::new(
+                id(),
+                seq,
+                d('a'),
+                iss,
+                exp,
+                SignatureProfile::SigH1,
+                1,
+                TrustLevel::T1,
+            )
+        };
         assert!(mk(1, 0, 1000).is_ok());
         assert_eq!(mk(0, 0, 1000).unwrap_err(), ManifestError::SequenceZero);
-        assert_eq!(mk(1, 1000, 1000).unwrap_err(), ManifestError::ExpiresBeforeIssued);
-        assert_eq!(mk(1, 0, MAX_VALIDITY_SECS + 1).unwrap_err(), ManifestError::ValidityTooLong);
+        assert_eq!(
+            mk(1, 1000, 1000).unwrap_err(),
+            ManifestError::ExpiresBeforeIssued
+        );
+        assert_eq!(
+            mk(1, 0, MAX_VALIDITY_SECS + 1).unwrap_err(),
+            ManifestError::ValidityTooLong
+        );
         assert!(mk(1, 0, MAX_VALIDITY_SECS).is_ok());
     }
 

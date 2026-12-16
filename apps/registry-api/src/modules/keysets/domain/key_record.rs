@@ -1,7 +1,7 @@
 //! Clave publicada en un key set y sus reglas de uso.
 
 use ncp_core::{algorithm::Algorithm, error::ErrorCode, ids::KeyId};
-use ncp_verify::{check_key_usable, KeyStatus, KeyWindow, DEFAULT_SKEW_SECS};
+use ncp_verify::{DEFAULT_SKEW_SECS, KeyStatus, KeyWindow, check_key_usable};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Purpose {
@@ -37,7 +37,13 @@ pub struct KeyRecord {
 impl KeyRecord {
     /// ¿Vale esta clave para una firma de `purpose` con algoritmo declarado `header_alg` emitida en `iat`?
     /// Evita la confusión de algoritmo: el `alg` de la cabecera debe coincidir con el de la clave (A.11).
-    pub fn usable_for(&self, purpose: Purpose, header_alg: Algorithm, iat: i64, now: i64) -> Result<(), ErrorCode> {
+    pub fn usable_for(
+        &self,
+        purpose: Purpose,
+        header_alg: Algorithm,
+        iat: i64,
+        now: i64,
+    ) -> Result<(), ErrorCode> {
         if header_alg != self.alg {
             return Err(ErrorCode::SigAlgForbidden);
         }
@@ -65,18 +71,30 @@ mod tests {
     #[test]
     fn algorithm_confusion_is_rejected() {
         let k = rec(KeyStatus::Active);
-        assert!(k.usable_for(Purpose::Manifest, Algorithm::Ed25519, 100, 100).is_ok());
-        assert_eq!(k.usable_for(Purpose::Manifest, Algorithm::MlDsa65, 100, 100), Err(ErrorCode::SigAlgForbidden));
+        assert!(
+            k.usable_for(Purpose::Manifest, Algorithm::Ed25519, 100, 100)
+                .is_ok()
+        );
+        assert_eq!(
+            k.usable_for(Purpose::Manifest, Algorithm::MlDsa65, 100, 100),
+            Err(ErrorCode::SigAlgForbidden)
+        );
     }
 
     #[test]
     fn purpose_is_enforced() {
-        assert_eq!(rec(KeyStatus::Active).usable_for(Purpose::Event, Algorithm::Ed25519, 100, 100), Err(ErrorCode::SigKeyUnknown));
+        assert_eq!(
+            rec(KeyStatus::Active).usable_for(Purpose::Event, Algorithm::Ed25519, 100, 100),
+            Err(ErrorCode::SigKeyUnknown)
+        );
     }
 
     #[test]
     fn revoked_key_rejected() {
-        assert_eq!(rec(KeyStatus::Revoked).usable_for(Purpose::Manifest, Algorithm::Ed25519, 100, 100), Err(ErrorCode::SigKeyRevoked));
+        assert_eq!(
+            rec(KeyStatus::Revoked).usable_for(Purpose::Manifest, Algorithm::Ed25519, 100, 100),
+            Err(ErrorCode::SigKeyRevoked)
+        );
     }
 
     #[test]

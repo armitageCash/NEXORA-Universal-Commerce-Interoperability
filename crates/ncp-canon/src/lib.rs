@@ -43,7 +43,11 @@ pub fn check_size(input: &[u8]) -> Result<(), CanonError> {
     if input.len() > MAX_OBJECT_BYTES {
         return Err(CanonError {
             code: ErrorCode::LimitExceeded,
-            detail: format!("{} bytes exceden el máximo de {}", input.len(), MAX_OBJECT_BYTES),
+            detail: format!(
+                "{} bytes exceden el máximo de {}",
+                input.len(),
+                MAX_OBJECT_BYTES
+            ),
         });
     }
     Ok(())

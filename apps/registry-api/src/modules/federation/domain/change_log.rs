@@ -37,7 +37,10 @@ impl ChangeKind {
 
     /// Las revocaciones se procesan primero (Anexo B.8, paso 7).
     pub fn is_priority(self) -> bool {
-        matches!(self, Self::KeyRevoked | Self::EntitySuspended | Self::EntityWithdrawn)
+        matches!(
+            self,
+            Self::KeyRevoked | Self::EntitySuspended | Self::EntityWithdrawn
+        )
     }
 }
 
@@ -51,8 +54,18 @@ pub struct ChangeEntry {
     pub entry_hash: String,
 }
 
-pub fn compute_entry_hash(prev_hash: &str, seq: u64, kind: ChangeKind, ncp_id: &str, ref_digest: Option<&str>) -> String {
-    let text = format!("{prev_hash}|{seq}|{}|{ncp_id}|{}", kind.as_str(), ref_digest.unwrap_or(""));
+pub fn compute_entry_hash(
+    prev_hash: &str,
+    seq: u64,
+    kind: ChangeKind,
+    ncp_id: &str,
+    ref_digest: Option<&str>,
+) -> String {
+    let text = format!(
+        "{prev_hash}|{seq}|{}|{ncp_id}|{}",
+        kind.as_str(),
+        ref_digest.unwrap_or("")
+    );
     let digest = Sha256::digest(text.as_bytes());
     digest.iter().map(|b| format!("{b:02x}")).collect()
 }
@@ -79,7 +92,13 @@ pub fn verify_chain(entries: &[ChangeEntry], anchor: &str) -> Result<(), ChainEr
         if e.prev_hash != prev {
             return Err(ChainError::BrokenLink(i));
         }
-        let want = compute_entry_hash(&e.prev_hash, e.seq, e.kind, &e.ncp_id, e.ref_digest.as_deref());
+        let want = compute_entry_hash(
+            &e.prev_hash,
+            e.seq,
+            e.kind,
+            &e.ncp_id,
+            e.ref_digest.as_deref(),
+        );
         if e.entry_hash != want {
             return Err(ChainError::BadHash(i));
         }
@@ -111,15 +130,18 @@ mod tests {
                 ncp_id: ID.into(),
                 ref_digest: Some(format!("sha256:{}", "a".repeat(64))),
                 prev_hash: GENESIS_PREV.into(),
-                entry_hash: "8e85889cbe15b104d3503aae0aec4c99ebbf4e4c0c97f7eff772ffdd7a243ee0".into(),
+                entry_hash: "8e85889cbe15b104d3503aae0aec4c99ebbf4e4c0c97f7eff772ffdd7a243ee0"
+                    .into(),
             },
             ChangeEntry {
                 seq: 2,
                 kind: ChangeKind::KeyRevoked,
                 ncp_id: ID.into(),
                 ref_digest: None,
-                prev_hash: "8e85889cbe15b104d3503aae0aec4c99ebbf4e4c0c97f7eff772ffdd7a243ee0".into(),
-                entry_hash: "8317219d13c66f46c99a06b7fcca1e0626660a0a5c0e735ed3f6a701d4ef46f6".into(),
+                prev_hash: "8e85889cbe15b104d3503aae0aec4c99ebbf4e4c0c97f7eff772ffdd7a243ee0"
+                    .into(),
+                entry_hash: "8317219d13c66f46c99a06b7fcca1e0626660a0a5c0e735ed3f6a701d4ef46f6"
+                    .into(),
             },
         ]
     }
@@ -140,20 +162,29 @@ mod tests {
     fn detects_broken_link_and_reordering() {
         let mut v = sql_vectors();
         v[1].prev_hash = GENESIS_PREV.into();
-        assert_eq!(verify_chain(&v, GENESIS_PREV), Err(ChainError::BrokenLink(1)));
+        assert_eq!(
+            verify_chain(&v, GENESIS_PREV),
+            Err(ChainError::BrokenLink(1))
+        );
         let mut w = sql_vectors();
         w.swap(0, 1);
         assert!(verify_chain(&w, GENESIS_PREV).is_err());
         let mut x = sql_vectors();
         x[1].seq = 1;
-        assert_eq!(verify_chain(&x, GENESIS_PREV), Err(ChainError::NonMonotonic(1)));
+        assert_eq!(
+            verify_chain(&x, GENESIS_PREV),
+            Err(ChainError::NonMonotonic(1))
+        );
     }
 
     #[test]
     fn can_resume_from_an_anchor() {
         let v = sql_vectors();
         assert_eq!(verify_chain(&v[1..], &v[0].entry_hash), Ok(()));
-        assert_eq!(verify_chain(&v[1..], GENESIS_PREV), Err(ChainError::BrokenLink(0)));
+        assert_eq!(
+            verify_chain(&v[1..], GENESIS_PREV),
+            Err(ChainError::BrokenLink(0))
+        );
     }
 
     #[test]

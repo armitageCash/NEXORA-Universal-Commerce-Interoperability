@@ -24,7 +24,9 @@ pub enum RegisterError {
 pub enum RegisterOutcome {
     Registered,
     /// Registrada, pero con slugs parecidos: requiere revisión antes de listarse.
-    NeedsReview { similar: Vec<String> },
+    NeedsReview {
+        similar: Vec<String>,
+    },
 }
 
 pub struct RegisterEntity<R> {
@@ -53,7 +55,11 @@ impl<R: EntitiesRepository> RegisterEntity<R> {
             other => map(other),
         })?;
 
-        Ok(if similar.is_empty() { RegisterOutcome::Registered } else { RegisterOutcome::NeedsReview { similar } })
+        Ok(if similar.is_empty() {
+            RegisterOutcome::Registered
+        } else {
+            RegisterOutcome::NeedsReview { similar }
+        })
     }
 }
 
@@ -77,7 +83,13 @@ mod tests {
 
     impl EntitiesRepository for Fake {
         async fn find(&self, id: &EntityId) -> Result<Option<Entity>, EntitiesRepoError> {
-            Ok(self.rows.lock().unwrap().iter().find(|e| e.id() == id).cloned())
+            Ok(self
+                .rows
+                .lock()
+                .unwrap()
+                .iter()
+                .find(|e| e.id() == id)
+                .cloned())
         }
         async fn insert(&self, e: &Entity) -> Result<(), EntitiesRepoError> {
             self.rows.lock().unwrap().push(e.clone());
@@ -93,26 +105,51 @@ mod tests {
 
     #[test]
     fn registers_and_rejects_duplicates() {
-        let uc = RegisterEntity { repo: Fake::default() };
-        let r = crate::modules::testing::block_on(uc.execute("ncp:entity:co:business:hotel-caribe", "Hotel Caribe"));
+        let uc = RegisterEntity {
+            repo: Fake::default(),
+        };
+        let r = crate::modules::testing::block_on(
+            uc.execute("ncp:entity:co:business:hotel-caribe", "Hotel Caribe"),
+        );
         assert_eq!(r.unwrap(), RegisterOutcome::Registered);
-        let dup = crate::modules::testing::block_on(uc.execute("ncp:entity:co:business:hotel-caribe", "Otro"));
+        let dup = crate::modules::testing::block_on(
+            uc.execute("ncp:entity:co:business:hotel-caribe", "Otro"),
+        );
         assert!(matches!(dup, Err(RegisterError::AlreadyRegistered)));
     }
 
     #[test]
     fn similar_slug_goes_to_review() {
-        let uc = RegisterEntity { repo: Fake { similar: vec!["hotel-caribe".into()], ..Default::default() } };
-        let r = crate::modules::testing::block_on(uc.execute("ncp:entity:co:business:hotel-carib3", "Hotel Carib3"));
-        assert_eq!(r.unwrap(), RegisterOutcome::NeedsReview { similar: vec!["hotel-caribe".into()] });
+        let uc = RegisterEntity {
+            repo: Fake {
+                similar: vec!["hotel-caribe".into()],
+                ..Default::default()
+            },
+        };
+        let r = crate::modules::testing::block_on(
+            uc.execute("ncp:entity:co:business:hotel-carib3", "Hotel Carib3"),
+        );
+        assert_eq!(
+            r.unwrap(),
+            RegisterOutcome::NeedsReview {
+                similar: vec!["hotel-caribe".into()]
+            }
+        );
     }
 
     #[test]
     fn invalid_id_and_name() {
-        let uc = RegisterEntity { repo: Fake::default() };
-        assert!(matches!(crate::modules::testing::block_on(uc.execute("hotel", "X")), Err(RegisterError::InvalidId(_))));
+        let uc = RegisterEntity {
+            repo: Fake::default(),
+        };
         assert!(matches!(
-            crate::modules::testing::block_on(uc.execute("ncp:entity:co:business:hotel-caribe", " ")),
+            crate::modules::testing::block_on(uc.execute("hotel", "X")),
+            Err(RegisterError::InvalidId(_))
+        ));
+        assert!(matches!(
+            crate::modules::testing::block_on(
+                uc.execute("ncp:entity:co:business:hotel-caribe", " ")
+            ),
             Err(RegisterError::InvalidEntity(EntityError::EmptyName))
         ));
     }

@@ -84,12 +84,18 @@ impl EntityId {
             return Err(IdError::SlugLength);
         }
         let ok = slug.split('-').all(|seg| {
-            !seg.is_empty() && seg.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+            !seg.is_empty()
+                && seg
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
         });
         if !ok {
             return Err(IdError::SlugFormat);
         }
-        Ok(Self { raw: s.to_owned(), entity_type })
+        Ok(Self {
+            raw: s.to_owned(),
+            entity_type,
+        })
     }
 
     pub fn as_str(&self) -> &str {
@@ -132,8 +138,14 @@ impl KeyId {
     pub fn parse(s: &str) -> Result<Self, IdError> {
         let rest = s.strip_prefix(Self::PREFIX).ok_or(IdError::KeyFormat)?;
         let ok = rest.len() == 43
-            && rest.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_');
-        if ok { Ok(Self(s.to_owned())) } else { Err(IdError::KeyFormat) }
+            && rest
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_');
+        if ok {
+            Ok(Self(s.to_owned()))
+        } else {
+            Err(IdError::KeyFormat)
+        }
     }
 
     pub fn as_str(&self) -> &str {

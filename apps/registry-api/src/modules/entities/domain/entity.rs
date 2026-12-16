@@ -72,8 +72,14 @@ pub enum EntityError {
     EmptyName,
     NameTooLong,
     InvalidDomain,
-    InvalidTransition { from: EntityStatus, to: EntityStatus },
-    TrustBelowMinimum { required: TrustLevel, got: TrustLevel },
+    InvalidTransition {
+        from: EntityStatus,
+        to: EntityStatus,
+    },
+    TrustBelowMinimum {
+        required: TrustLevel,
+        got: TrustLevel,
+    },
 }
 
 #[derive(Clone, Debug)]
@@ -128,7 +134,10 @@ impl Entity {
 
     fn transition(&mut self, next: EntityStatus) -> Result<(), EntityError> {
         if !self.status.can_transition_to(next) {
-            return Err(EntityError::InvalidTransition { from: self.status, to: next });
+            return Err(EntityError::InvalidTransition {
+                from: self.status,
+                to: next,
+            });
         }
         self.status = next;
         Ok(())
@@ -144,7 +153,10 @@ impl Entity {
     /// `verified`/`expired` → `listed`, solo si el nivel alcanza el mínimo de la instancia.
     pub fn list(&mut self, min_trust: TrustLevel) -> Result<(), EntityError> {
         if self.trust_level < min_trust {
-            return Err(EntityError::TrustBelowMinimum { required: min_trust, got: self.trust_level });
+            return Err(EntityError::TrustBelowMinimum {
+                required: min_trust,
+                got: self.trust_level,
+            });
         }
         self.transition(EntityStatus::Listed)
     }
@@ -203,10 +215,13 @@ pub fn is_valid_domain(d: &str) -> bool {
             && l.len() <= 63
             && !l.starts_with('-')
             && !l.ends_with('-')
-            && l.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+            && l.bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
     };
     let tld = labels[labels.len() - 1];
-    labels.iter().all(|l| label_ok(l)) && tld.len() >= 2 && tld.bytes().all(|b| b.is_ascii_lowercase())
+    labels.iter().all(|l| label_ok(l))
+        && tld.len() >= 2
+        && tld.bytes().all(|b| b.is_ascii_lowercase())
 }
 
 #[cfg(test)]
@@ -214,14 +229,24 @@ mod tests {
     use super::*;
 
     fn entity() -> Entity {
-        Entity::register(EntityId::parse("ncp:entity:co:business:hotel-caribe").unwrap(), "Hotel Caribe").unwrap()
+        Entity::register(
+            EntityId::parse("ncp:entity:co:business:hotel-caribe").unwrap(),
+            "Hotel Caribe",
+        )
+        .unwrap()
     }
 
     #[test]
     fn name_rules() {
         let id = EntityId::parse("ncp:entity:co:business:hotel-caribe").unwrap();
-        assert_eq!(Entity::register(id.clone(), "   ").unwrap_err(), EntityError::EmptyName);
-        assert_eq!(Entity::register(id, &"x".repeat(201)).unwrap_err(), EntityError::NameTooLong);
+        assert_eq!(
+            Entity::register(id.clone(), "   ").unwrap_err(),
+            EntityError::EmptyName
+        );
+        assert_eq!(
+            Entity::register(id, &"x".repeat(201)).unwrap_err(),
+            EntityError::NameTooLong
+        );
     }
 
     #[test]
@@ -237,17 +262,33 @@ mod tests {
     fn cannot_list_below_minimum_trust() {
         let mut e = entity();
         e.mark_verified(TrustLevel::T0).unwrap();
-        assert_eq!(e.list(TrustLevel::T1), Err(EntityError::TrustBelowMinimum { required: TrustLevel::T1, got: TrustLevel::T0 }));
+        assert_eq!(
+            e.list(TrustLevel::T1),
+            Err(EntityError::TrustBelowMinimum {
+                required: TrustLevel::T1,
+                got: TrustLevel::T0
+            })
+        );
         assert_eq!(e.status(), EntityStatus::Verified);
     }
 
     #[test]
     fn invalid_transitions() {
         let mut e = entity();
-        assert!(matches!(e.list(TrustLevel::T0), Err(EntityError::InvalidTransition { .. })), "submitted no pasa directo a listed");
+        assert!(
+            matches!(
+                e.list(TrustLevel::T0),
+                Err(EntityError::InvalidTransition { .. })
+            ),
+            "submitted no pasa directo a listed"
+        );
         e.withdraw().unwrap();
         assert!(e.suspend().is_err(), "withdrawn es terminal");
-        for next in [EntityStatus::Submitted, EntityStatus::Verified, EntityStatus::Listed] {
+        for next in [
+            EntityStatus::Submitted,
+            EntityStatus::Verified,
+            EntityStatus::Listed,
+        ] {
             assert!(!EntityStatus::Withdrawn.can_transition_to(next));
         }
     }
@@ -269,7 +310,10 @@ mod tests {
         assert_eq!(e.trust_level(), TrustLevel::T0);
         e.bind_domain("hotelcaribe.example").unwrap();
         assert_eq!(e.trust_level(), TrustLevel::T1);
-        assert_eq!(e.bind_domain("Hotel.Example"), Err(EntityError::InvalidDomain));
+        assert_eq!(
+            e.bind_domain("Hotel.Example"),
+            Err(EntityError::InvalidDomain)
+        );
         assert_eq!(e.bind_domain("localhost"), Err(EntityError::InvalidDomain));
     }
 
@@ -280,13 +324,23 @@ mod tests {
         e.require_pq(100);
         e.require_pq(200);
         assert_eq!(e.pq_required_since, Some(100), "idempotente");
-        assert_eq!(e.check_profile_allowed(SignatureProfile::SigC1), Err(ErrorCode::SigDowngrade));
+        assert_eq!(
+            e.check_profile_allowed(SignatureProfile::SigC1),
+            Err(ErrorCode::SigDowngrade)
+        );
         assert!(e.check_profile_allowed(SignatureProfile::SigH1).is_ok());
     }
 
     #[test]
     fn status_strings_roundtrip() {
-        for s in [EntityStatus::Submitted, EntityStatus::Verified, EntityStatus::Listed, EntityStatus::Suspended, EntityStatus::Expired, EntityStatus::Withdrawn] {
+        for s in [
+            EntityStatus::Submitted,
+            EntityStatus::Verified,
+            EntityStatus::Listed,
+            EntityStatus::Suspended,
+            EntityStatus::Expired,
+            EntityStatus::Withdrawn,
+        ] {
             assert_eq!(EntityStatus::parse(s.as_str()), Some(s));
         }
     }

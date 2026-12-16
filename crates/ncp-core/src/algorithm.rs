@@ -71,7 +71,14 @@ const fn row(
     public_key_len: Option<usize>,
     signature_len: Option<usize>,
 ) -> Info {
-    Info { alg, jose, family, status, public_key_len, signature_len }
+    Info {
+        alg,
+        jose,
+        family,
+        status,
+        public_key_len,
+        signature_len,
+    }
 }
 
 use Algorithm as A;
@@ -79,35 +86,185 @@ use Family as F;
 use Status as S;
 
 pub const REGISTRY: [Info; 24] = [
-    row(A::Ed25519, "Ed25519", F::Classical, S::Required, Some(32), Some(64)),
-    row(A::Es256, "ES256", F::Classical, S::Should, Some(64), Some(64)),
-    row(A::Es384, "ES384", F::Classical, S::Optional, Some(96), Some(96)),
-    row(A::Ed448, "Ed448", F::Classical, S::Optional, Some(57), Some(114)),
+    row(
+        A::Ed25519,
+        "Ed25519",
+        F::Classical,
+        S::Required,
+        Some(32),
+        Some(64),
+    ),
+    row(
+        A::Es256,
+        "ES256",
+        F::Classical,
+        S::Should,
+        Some(64),
+        Some(64),
+    ),
+    row(
+        A::Es384,
+        "ES384",
+        F::Classical,
+        S::Optional,
+        Some(96),
+        Some(96),
+    ),
+    row(
+        A::Ed448,
+        "Ed448",
+        F::Classical,
+        S::Optional,
+        Some(57),
+        Some(114),
+    ),
     row(A::Ps256, "PS256", F::Classical, S::Optional, None, None),
     row(A::Rs256, "RS256", F::Classical, S::Deprecated, None, None),
-    row(A::MlDsa44, "ML-DSA-44", F::PostQuantum, S::Optional, Some(1312), Some(2420)),
-    row(A::MlDsa65, "ML-DSA-65", F::PostQuantum, S::Required, Some(1952), Some(3309)),
-    row(A::MlDsa87, "ML-DSA-87", F::PostQuantum, S::Should, Some(2592), Some(4627)),
-    row(A::SlhDsaSha2_128s, "SLH-DSA-SHA2-128s", F::PostQuantum, S::Optional, Some(32), Some(7856)),
-    row(A::SlhDsaSha2_192s, "SLH-DSA-SHA2-192s", F::PostQuantum, S::Optional, Some(48), Some(16224)),
-    row(A::SlhDsaSha2_256s, "SLH-DSA-SHA2-256s", F::PostQuantum, S::Optional, Some(64), Some(29792)),
-    row(A::SlhDsaSha2_128f, "SLH-DSA-SHA2-128f", F::PostQuantum, S::Optional, Some(32), Some(17088)),
-    row(A::SlhDsaSha2_192f, "SLH-DSA-SHA2-192f", F::PostQuantum, S::Optional, Some(48), Some(35664)),
-    row(A::SlhDsaSha2_256f, "SLH-DSA-SHA2-256f", F::PostQuantum, S::Optional, Some(64), Some(49856)),
-    row(A::FnDsa512, "FN-DSA-512", F::PostQuantum, S::Reserved, Some(897), None),
-    row(A::FnDsa1024, "FN-DSA-1024", F::PostQuantum, S::Reserved, Some(1793), None),
-    row(A::MlDsa65Ed25519, "ML-DSA-65-Ed25519", F::Composite, S::Experimental, None, None),
-    row(A::MlDsa65Es256, "ML-DSA-65-ES256", F::Composite, S::Experimental, None, None),
-    row(A::MlDsa87Es384, "ML-DSA-87-ES384", F::Composite, S::Experimental, None, None),
-    row(A::Hs256, "HS256", F::NotASignature, S::Prohibited, None, None),
-    row(A::Hs384, "HS384", F::NotASignature, S::Prohibited, None, None),
-    row(A::Hs512, "HS512", F::NotASignature, S::Prohibited, None, None),
+    row(
+        A::MlDsa44,
+        "ML-DSA-44",
+        F::PostQuantum,
+        S::Optional,
+        Some(1312),
+        Some(2420),
+    ),
+    row(
+        A::MlDsa65,
+        "ML-DSA-65",
+        F::PostQuantum,
+        S::Required,
+        Some(1952),
+        Some(3309),
+    ),
+    row(
+        A::MlDsa87,
+        "ML-DSA-87",
+        F::PostQuantum,
+        S::Should,
+        Some(2592),
+        Some(4627),
+    ),
+    row(
+        A::SlhDsaSha2_128s,
+        "SLH-DSA-SHA2-128s",
+        F::PostQuantum,
+        S::Optional,
+        Some(32),
+        Some(7856),
+    ),
+    row(
+        A::SlhDsaSha2_192s,
+        "SLH-DSA-SHA2-192s",
+        F::PostQuantum,
+        S::Optional,
+        Some(48),
+        Some(16224),
+    ),
+    row(
+        A::SlhDsaSha2_256s,
+        "SLH-DSA-SHA2-256s",
+        F::PostQuantum,
+        S::Optional,
+        Some(64),
+        Some(29792),
+    ),
+    row(
+        A::SlhDsaSha2_128f,
+        "SLH-DSA-SHA2-128f",
+        F::PostQuantum,
+        S::Optional,
+        Some(32),
+        Some(17088),
+    ),
+    row(
+        A::SlhDsaSha2_192f,
+        "SLH-DSA-SHA2-192f",
+        F::PostQuantum,
+        S::Optional,
+        Some(48),
+        Some(35664),
+    ),
+    row(
+        A::SlhDsaSha2_256f,
+        "SLH-DSA-SHA2-256f",
+        F::PostQuantum,
+        S::Optional,
+        Some(64),
+        Some(49856),
+    ),
+    row(
+        A::FnDsa512,
+        "FN-DSA-512",
+        F::PostQuantum,
+        S::Reserved,
+        Some(897),
+        None,
+    ),
+    row(
+        A::FnDsa1024,
+        "FN-DSA-1024",
+        F::PostQuantum,
+        S::Reserved,
+        Some(1793),
+        None,
+    ),
+    row(
+        A::MlDsa65Ed25519,
+        "ML-DSA-65-Ed25519",
+        F::Composite,
+        S::Experimental,
+        None,
+        None,
+    ),
+    row(
+        A::MlDsa65Es256,
+        "ML-DSA-65-ES256",
+        F::Composite,
+        S::Experimental,
+        None,
+        None,
+    ),
+    row(
+        A::MlDsa87Es384,
+        "ML-DSA-87-ES384",
+        F::Composite,
+        S::Experimental,
+        None,
+        None,
+    ),
+    row(
+        A::Hs256,
+        "HS256",
+        F::NotASignature,
+        S::Prohibited,
+        None,
+        None,
+    ),
+    row(
+        A::Hs384,
+        "HS384",
+        F::NotASignature,
+        S::Prohibited,
+        None,
+        None,
+    ),
+    row(
+        A::Hs512,
+        "HS512",
+        F::NotASignature,
+        S::Prohibited,
+        None,
+        None,
+    ),
     row(A::None, "none", F::NotASignature, S::Prohibited, None, None),
 ];
 
 impl Algorithm {
     pub fn info(self) -> &'static Info {
-        REGISTRY.iter().find(|i| i.alg == self).expect("todo algoritmo está en REGISTRY")
+        REGISTRY
+            .iter()
+            .find(|i| i.alg == self)
+            .expect("todo algoritmo está en REGISTRY")
     }
 
     /// Identificador JOSE exacto (distingue mayúsculas, como en el registro IANA).
@@ -137,7 +294,11 @@ impl Algorithm {
     pub fn accepted_by_default(self) -> bool {
         matches!(
             self.status(),
-            Status::Required | Status::Recommended | Status::Should | Status::Optional | Status::Deprecated
+            Status::Required
+                | Status::Recommended
+                | Status::Should
+                | Status::Optional
+                | Status::Deprecated
         )
     }
 }
@@ -166,7 +327,11 @@ mod tests {
 
     #[test]
     fn required_baseline_is_ed25519_and_ml_dsa_65() {
-        let req: Vec<_> = REGISTRY.iter().filter(|i| i.status == Status::Required).map(|i| i.jose).collect();
+        let req: Vec<_> = REGISTRY
+            .iter()
+            .filter(|i| i.status == Status::Required)
+            .map(|i| i.jose)
+            .collect();
         assert_eq!(req, ["Ed25519", "ML-DSA-65"]);
     }
 
@@ -179,10 +344,18 @@ mod tests {
 
     #[test]
     fn never_accepted() {
-        for a in [Algorithm::None, Algorithm::Hs256, Algorithm::FnDsa512, Algorithm::FnDsa1024] {
+        for a in [
+            Algorithm::None,
+            Algorithm::Hs256,
+            Algorithm::FnDsa512,
+            Algorithm::FnDsa1024,
+        ] {
             assert!(!a.accepted_by_default(), "{a:?}");
         }
-        assert!(!Algorithm::MlDsa65Ed25519.accepted_by_default(), "experimental requiere habilitación");
+        assert!(
+            !Algorithm::MlDsa65Ed25519.accepted_by_default(),
+            "experimental requiere habilitación"
+        );
     }
 
     #[test]

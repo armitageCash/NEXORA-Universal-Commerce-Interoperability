@@ -26,11 +26,17 @@ mod tests {
 
     #[test]
     fn floor_and_profiles() {
-        let p = PeerPolicy { trust_floor: TrustLevel::T1, accepted_profiles: Some(vec![SignatureProfile::SigH1]) };
+        let p = PeerPolicy {
+            trust_floor: TrustLevel::T1,
+            accepted_profiles: Some(vec![SignatureProfile::SigH1]),
+        };
         assert!(p.admits(TrustLevel::T2, SignatureProfile::SigH1));
         assert!(!p.admits(TrustLevel::T0, SignatureProfile::SigH1));
         assert!(!p.admits(TrustLevel::T2, SignatureProfile::SigC1));
-        let open = PeerPolicy { trust_floor: TrustLevel::T0, accepted_profiles: None };
+        let open = PeerPolicy {
+            trust_floor: TrustLevel::T0,
+            accepted_profiles: None,
+        };
         assert!(open.admits(TrustLevel::T0, SignatureProfile::SigC1));
     }
 }

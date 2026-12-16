@@ -22,10 +22,15 @@ pub enum ManifestsRepoError {
 #[allow(async_fn_in_trait)]
 pub trait ManifestsRepository {
     async fn latest_sequence(&self, entity: &EntityId) -> Result<Option<u64>, ManifestsRepoError>;
-    async fn find_by_digest(&self, entity: &EntityId, digest: &Digest) -> Result<Option<ManifestVersion>, ManifestsRepoError>;
+    async fn find_by_digest(
+        &self,
+        entity: &EntityId,
+        digest: &Digest,
+    ) -> Result<Option<ManifestVersion>, ManifestsRepoError>;
     /// Inserta la versión, marca la anterior como `superseded`, actualiza índice y bitácora,
     /// y guarda la atestación, todo en una transacción (Anexo B.7).
-    async fn save(&self, version: &ManifestVersion, listed: bool) -> Result<(), ManifestsRepoError>;
+    async fn save(&self, version: &ManifestVersion, listed: bool)
+    -> Result<(), ManifestsRepoError>;
 }
 
 /// Firma individual ya verificada por el verificador.
@@ -62,5 +67,8 @@ pub struct EntityPolicy {
 
 #[allow(async_fn_in_trait)]
 pub trait EntityPolicyPort {
-    async fn policy_for(&self, entity: &EntityId) -> Result<Option<EntityPolicy>, ManifestsRepoError>;
+    async fn policy_for(
+        &self,
+        entity: &EntityId,
+    ) -> Result<Option<EntityPolicy>, ManifestsRepoError>;
 }

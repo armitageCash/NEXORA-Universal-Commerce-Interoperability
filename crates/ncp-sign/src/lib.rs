@@ -52,8 +52,13 @@ pub trait KeyBackend {
 
 pub trait Signer {
     /// Firma `payload = JCS(objeto − signatures)` con todas las patas del perfil.
-    fn sign(&self, typ: &str, payload: &[u8], profile: SignatureProfile, iat: i64)
-        -> Result<Vec<SignatureEntry>, SignError>;
+    fn sign(
+        &self,
+        typ: &str,
+        payload: &[u8],
+        profile: SignatureProfile,
+        iat: i64,
+    ) -> Result<Vec<SignatureEntry>, SignError>;
 }
 
 /// `ASCII(BASE64URL(protected)) || '.' || BASE64URL(payload)` (RFC 7515, payload separado).
@@ -72,6 +77,9 @@ mod tests {
     #[test]
     fn signing_input_shape() {
         let si = signing_input("eyJhbGciOiJFZDI1NTE5In0", b"{\"a\":1}");
-        assert_eq!(String::from_utf8(si).unwrap(), "eyJhbGciOiJFZDI1NTE5In0.eyJhIjoxfQ");
+        assert_eq!(
+            String::from_utf8(si).unwrap(),
+            "eyJhbGciOiJFZDI1NTE5In0.eyJhIjoxfQ"
+        );
     }
 }

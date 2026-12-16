@@ -6,7 +6,7 @@
 //! - [`error`]: códigos de error normalizados (Anexo A.10.2).
 
 pub mod algorithm;
+pub mod b64url;
 pub mod error;
 pub mod ids;
 pub mod trust;
-pub mod b64url;

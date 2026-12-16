@@ -18,7 +18,10 @@ fn usage() {
 }
 
 fn algs() {
-    println!("{:<20} {:<12} {:<13} {:>8} {:>8}", "alg (JOSE)", "familia", "estado", "pk", "firma");
+    println!(
+        "{:<20} {:<12} {:<13} {:>8} {:>8}",
+        "alg (JOSE)", "familia", "estado", "pk", "firma"
+    );
     for i in REGISTRY.iter() {
         let fam = match i.family {
             Family::Classical => "clásico",
@@ -27,14 +30,25 @@ fn algs() {
             Family::NotASignature => "no-firma",
         };
         let n = |v: Option<usize>| v.map_or_else(|| "-".to_string(), |x| x.to_string());
-        println!("{:<20} {:<12} {:<13} {:>8} {:>8}", i.jose, fam, format!("{:?}", i.status), n(i.public_key_len), n(i.signature_len));
+        println!(
+            "{:<20} {:<12} {:<13} {:>8} {:>8}",
+            i.jose,
+            fam,
+            format!("{:?}", i.status),
+            n(i.public_key_len),
+            n(i.signature_len)
+        );
     }
 }
 
 fn profiles() {
     for p in SignatureProfile::ALL {
         let req: Vec<_> = p.required_algs().iter().map(|a| a.jose_name()).collect();
-        let req = if req.is_empty() { "un algoritmo compuesto".to_string() } else { req.join(" + ") };
+        let req = if req.is_empty() {
+            "un algoritmo compuesto".to_string()
+        } else {
+            req.join(" + ")
+        };
         println!("{:<7} min_pq={}  {}", p.id(), p.min_pq(), req);
     }
 }

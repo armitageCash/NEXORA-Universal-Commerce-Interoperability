@@ -45,8 +45,14 @@ pub enum SignatureProfile {
 }
 
 impl SignatureProfile {
-    pub const ALL: [SignatureProfile; 6] =
-        [Self::SigC1, Self::SigH1, Self::SigP1, Self::SigH2, Self::SigA1, Self::SigX1];
+    pub const ALL: [SignatureProfile; 6] = [
+        Self::SigC1,
+        Self::SigH1,
+        Self::SigP1,
+        Self::SigH2,
+        Self::SigA1,
+        Self::SigX1,
+    ];
 
     pub fn id(self) -> &'static str {
         match self {
@@ -80,14 +86,20 @@ impl SignatureProfile {
         match self {
             Self::SigC1 => 0,
             Self::SigX1 => 1,
-            p => p.required_algs().iter().filter(|a| a.is_post_quantum()).count(),
+            p => p
+                .required_algs()
+                .iter()
+                .filter(|a| a.is_post_quantum())
+                .count(),
         }
     }
 
     /// ¿El conjunto de algoritmos con firma válida satisface el perfil?
     pub fn satisfied_by(self, valid: &[Algorithm]) -> bool {
         match self {
-            Self::SigX1 => valid.iter().any(|a| a.family() == crate::algorithm::Family::Composite),
+            Self::SigX1 => valid
+                .iter()
+                .any(|a| a.family() == crate::algorithm::Family::Composite),
             _ => self.required_algs().iter().all(|r| valid.contains(r)),
         }
     }
@@ -118,7 +130,10 @@ mod tests {
     fn hybrid_requires_both_legs() {
         let p = SignatureProfile::SigH1;
         assert!(p.satisfied_by(&[Algorithm::Ed25519, Algorithm::MlDsa65]));
-        assert!(!p.satisfied_by(&[Algorithm::Ed25519]), "stripping de la pata PQC");
+        assert!(
+            !p.satisfied_by(&[Algorithm::Ed25519]),
+            "stripping de la pata PQC"
+        );
         assert!(!p.satisfied_by(&[Algorithm::MlDsa65]));
         assert_eq!(p.min_pq(), 1);
     }
@@ -126,7 +141,12 @@ mod tests {
     #[test]
     fn classical_profile_has_no_pq() {
         assert_eq!(SignatureProfile::SigC1.min_pq(), 0);
-        assert!(!SignatureProfile::SigC1.required_algs().iter().any(|a| a.is_post_quantum()));
+        assert!(
+            !SignatureProfile::SigC1
+                .required_algs()
+                .iter()
+                .any(|a| a.is_post_quantum())
+        );
     }
 
     #[test]

@@ -20,8 +20,14 @@ mod tests {
 
     #[test]
     fn detects_transaction_pooler() {
-        assert!(looks_like_transaction_pooler("postgresql://u:p@aws-0-us-east-1.pooler.supabase.com:6543/postgres"));
-        assert!(!looks_like_transaction_pooler("postgresql://u:p@aws-0-us-east-1.pooler.supabase.com:5432/postgres"));
-        assert!(!looks_like_transaction_pooler("postgres://postgres:postgres@localhost:5432/nexora"));
+        assert!(looks_like_transaction_pooler(
+            "postgresql://u:p@aws-0-us-east-1.pooler.supabase.com:6543/postgres"
+        ));
+        assert!(!looks_like_transaction_pooler(
+            "postgresql://u:p@aws-0-us-east-1.pooler.supabase.com:5432/postgres"
+        ));
+        assert!(!looks_like_transaction_pooler(
+            "postgres://postgres:postgres@localhost:5432/nexora"
+        ));
     }
 }

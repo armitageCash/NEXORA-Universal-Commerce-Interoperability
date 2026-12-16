@@ -17,5 +17,9 @@ pub trait EntitiesRepository {
     async fn insert(&self, entity: &Entity) -> Result<(), EntitiesRepoError>;
     async fn update(&self, entity: &Entity) -> Result<(), EntitiesRepoError>;
     /// Slugs existentes con similitud ≥ `threshold` (anti-typosquatting, Anexo B.4).
-    async fn similar_slugs(&self, slug: &str, threshold: f32) -> Result<Vec<String>, EntitiesRepoError>;
+    async fn similar_slugs(
+        &self,
+        slug: &str,
+        threshold: f32,
+    ) -> Result<Vec<String>, EntitiesRepoError>;
 }
