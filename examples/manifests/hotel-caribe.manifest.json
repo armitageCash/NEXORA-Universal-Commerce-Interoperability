@@ -1,0 +1,64 @@
+{
+  "protocol": {
+    "name": "ncp",
+    "version": "0.1.0"
+  },
+  "manifest": {
+    "version": "0.1.0",
+    "sequence": 1,
+    "updated_at": "2026-12-13T12:00:00Z",
+    "expires_at": "2027-03-13T12:00:00Z"
+  },
+  "identity": {
+    "id": "ncp:entity:co:business:hotel-caribe",
+    "type": "business",
+    "name": "Hotel Caribe (ejemplo)",
+    "jurisdiction": "CO",
+    "domains": [
+      "hotelcaribe.example"
+    ]
+  },
+  "business": {
+    "description": "Hotel de ejemplo. Los datos de este archivo son ficticios."
+  },
+  "profiles": [
+    "BOOKABLE",
+    "PAYABLE"
+  ],
+  "capabilities": [],
+  "offerings": [],
+  "localization": {
+    "languages": [
+      "es-CO",
+      "en"
+    ],
+    "currencies": [
+      "COP",
+      "USD"
+    ]
+  },
+  "payment_methods": [],
+  "policies": {},
+  "trust": {
+    "signature_policy": {
+      "profile": "SIG-H1",
+      "mode": "all",
+      "required_algs": [
+        "Ed25519",
+        "ML-DSA-65"
+      ],
+      "min_pq": 1,
+      "keyset_uri": "https://hotelcaribe.example/.well-known/ncp/keys.json"
+    }
+  },
+  "signatures": [
+    {
+      "protected": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoibmNwOmtleTpzaGEyNTY6RWRLZXlFeGFtcGxlMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInR5cCI6Im5jcC1tYW5pZmVzdCtqd3MiLCJpYXQiOjE3OTcxNjMyMDAsIm5jcC5zaWdzZXQiOlsiRWQyNTUxOSIsIk1MLURTQS02NSJdLCJjcml0IjpbIm5jcC5zaWdzZXQiXX0",
+      "signature": "PLACEHOLDER_NOT_A_REAL_ED25519_SIGNATURE"
+    },
+    {
+      "protected": "eyJhbGciOiJNTC1EU0EtNjUiLCJraWQiOiJuY3A6a2V5OnNoYTI1NjpNbERzYUtleUV4YW1wbGUwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwidHlwIjoibmNwLW1hbmlmZXN0K2p3cyIsImlhdCI6MTc5NzE2MzIwMCwibmNwLnNpZ3NldCI6WyJFZDI1NTE5IiwiTUwtRFNBLTY1Il0sImNyaXQiOlsibmNwLnNpZ3NldCJdfQ",
+      "signature": "PLACEHOLDER_NOT_A_REAL_ML_DSA_65_SIGNATURE"
+    }
+  ]
+}

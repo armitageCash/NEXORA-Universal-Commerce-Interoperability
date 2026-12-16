@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCP-0001 Core Protocol · NEXORA NCP</title>
+<meta name="description" content="Identificadores, operaciones y semántica común, catálogo de capacidades y estándares reutilizados.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="Navegación"><a class="brand" href="index.html">NEXORA<small>Nexora Commerce Protocol · v0.1.0 draft</small></a>
+<input id="q" type="search" placeholder="Buscar en la especificación…" aria-label="Buscar" autocomplete="off"><ul id="results"></ul>
+<h4>Inicio</h4><ul><li><a href="index.html">Resumen</a></li><li><a href="spec.html">Documento completo</a></li></ul>
+<h4>RFC</h4><ul><li><a href="NCP-0000-overview.html"><span>0000</span>Visión, principios y arquitectura</a></li><li><a href="NCP-0001-core.html" aria-current="page"><span>0001</span>Core Protocol</a></li><li><a href="NCP-0002-entity-capability.html"><span>0002</span>Entity &amp; Capability Model</a></li><li><a href="NCP-0003-manifest.html"><span>0003</span>Manifest Specification</a></li><li><a href="NCP-0004-registry.html"><span>0004</span>Registry &amp; Federated Discovery</a></li><li><a href="NCP-0005-commerce-lifecycle.html"><span>0005</span>Commerce Lifecycle</a></li><li><a href="NCP-0006-trust-identity.html"><span>0006</span>Trust &amp; Identity</a></li><li><a href="NCP-0007-payment-interface.html"><span>0007</span>Payment Interface</a></li><li><a href="NCP-0008-bookable.html"><span>0008</span>Bookable Profile</a></li><li><a href="NCP-0009-payable.html"><span>0009</span>Payable Profile</a></li><li><a href="NCP-0010-mcp-binding.html"><span>0010</span>MCP Binding</a></li><li><a href="NCP-0011-events.html"><span>0011</span>Events &amp; Webhooks</a></li><li><a href="NCP-0012-cross-border.html"><span>0012</span>Cross-border Commerce</a></li><li><a href="NCP-0013-signatures.html"><span>0013</span>Signatures &amp; Cryptographic Agility</a></li></ul>
+<h4>Proceso</h4><ul><li><a href="conformance.html">Conformidad</a></li><li><a href="governance.html">Gobernanza abierta</a></li><li><a href="roadmap.html">Stack, hoja de ruta y estado</a></li></ul></nav>
+<main id="top"><span class="pill">NCP-0001</span><h1 style="margin-top:.5rem">Core Protocol</h1><div class="meta">
+<div><b>Categoría</b>Standards Track</div><div><b>Estado</b>Draft / Experimental</div>
+<div><b>Versión</b>0.1.0</div><div><b>Actualizado</b>2026-12-13</div>
+<div><b>Depende de</b>—</div><div><b>Origen</b>Documento fundacional: §7, §8, §10, §21</div></div>
+<p class="notice">Borrador experimental. Las referencias «sección N» y «Anexo X» remiten al documento fundacional y enlazan a la RFC que contiene cada una.</p><h2 id="s-7">7. Identificadores</h2>
+<p>Las entidades y operaciones necesitan identificadores estables, globales y no dependientes exclusivamente de un nombre comercial o dominio web.</p>
+<p>Ejemplos ilustrativos:</p>
+<pre class="text"><code>ncp:entity:co:business:hotel-caribe
+ncp:offering:co:hotel-caribe:standard-room
+ncp:operation:co:hotel-caribe:reservation-001</code></pre>
+<p>Estos ejemplos no constituyen todavía un esquema definitivo. Antes de ratificar el estándar se deben resolver:</p>
+<ul>
+<li>Prevención de colisiones.</li>
+<li>Delegación de namespaces.</li>
+<li>Autoridad de asignación.</li>
+<li>Migración y renombrado.</li>
+<li>Revocación y recuperación.</li>
+<li>Resolución de identificadores.</li>
+<li>Compatibilidad entre jurisdicciones.</li>
+</ul>
+<p>Existe una propuesta de formato, autoridad de asignación, anclaje a dominio y resolución de colisiones en el <a href="NCP-0004-registry.html#b-4">Anexo B.4</a>, sujeta a ratificación.</p>
+<h2 id="s-8">8. Operaciones y semántica común</h2>
+<p>Una solicitud de operación puede contener:</p>
+<pre class="json"><code>{
+  &quot;protocol&quot;: &quot;ncp&quot;,
+  &quot;protocol_version&quot;: &quot;0.1.0&quot;,
+  &quot;operation_id&quot;: &quot;ncp:operation:example:001&quot;,
+  &quot;operation_type&quot;: &quot;booking.create&quot;,
+  &quot;entity_id&quot;: &quot;ncp:entity:example:business:hotel&quot;,
+  &quot;actor&quot;: {
+    &quot;type&quot;: &quot;application&quot;,
+    &quot;id&quot;: &quot;example-client&quot;
+  },
+  &quot;idempotency_key&quot;: &quot;unique-request-key&quot;,
+  &quot;created_at&quot;: &quot;2026-12-13T12:00:00Z&quot;,
+  &quot;payload&quot;: {},
+  &quot;authorization&quot;: {},
+  &quot;correlation_id&quot;: &quot;correlation-example&quot;,
+  &quot;expires_at&quot;: &quot;2026-12-13T12:05:00Z&quot;,
+  &quot;signatures&quot;: []
+}</code></pre>
+<p>Este ejemplo es ilustrativo; los esquemas normativos deben definir campos requeridos, formatos, validaciones y extensiones. Las solicitudes de operación se firman conforme al <a href="NCP-0013-signatures.html#a-13">Anexo A.13</a>; <code>expires_at</code> y <code>signatures</code> forman parte de esa regla.</p>
+<p>No deben incluirse secretos, credenciales privadas, números completos de tarjetas ni datos financieros sensibles en el objeto universal.</p>
+<h3 id="s-8-1">8.1 Intent, Command y Execution</h3>
+<p>Es fundamental distinguir:</p>
+<ul>
+<li><strong>Intent:</strong> expresa lo que desea el consumidor. No es una orden ejecutable.</li>
+<li><strong>Command:</strong> representa una solicitud estructurada dirigida a una capacidad.</li>
+<li><strong>Execution:</strong> decisión y ejecución del backend autorizado.</li>
+</ul>
+<p>Una intención no equivale a una orden. Una orden solicitada no significa que haya sido aceptada. Una orden aceptada no significa que esté completada.</p>
+<h2 id="s-10">10. Catálogo inicial de capacidades</h2>
+<h3 id="discovery">Discovery</h3>
+<ul>
+<li><code>discovery.search</code></li>
+<li><code>discovery.describe</code></li>
+<li><code>discovery.resolve</code></li>
+</ul>
+<h3 id="catalog">Catalog</h3>
+<ul>
+<li><code>catalog.list</code></li>
+<li><code>catalog.get</code></li>
+<li><code>catalog.search</code></li>
+</ul>
+<h3 id="availability">Availability</h3>
+<ul>
+<li><code>availability.check</code></li>
+<li><code>availability.calendar</code></li>
+</ul>
+<h3 id="booking">Booking</h3>
+<ul>
+<li><code>booking.hold</code></li>
+<li><code>booking.create</code></li>
+<li><code>booking.confirm</code></li>
+<li><code>booking.modify</code></li>
+<li><code>booking.cancel</code></li>
+<li><code>booking.status</code></li>
+</ul>
+<h3 id="commerce">Commerce</h3>
+<ul>
+<li><code>quote.create</code></li>
+<li><code>quote.get</code></li>
+<li><code>order.create</code></li>
+<li><code>order.get</code></li>
+<li><code>order.cancel</code></li>
+</ul>
+<h3 id="payments">Payments</h3>
+<ul>
+<li><code>payment.prepare</code></li>
+<li><code>payment.authorize</code></li>
+<li><code>payment.capture</code></li>
+<li><code>payment.status</code></li>
+<li><code>payment.refund</code></li>
+</ul>
+<h3 id="fulfillment">Fulfillment</h3>
+<ul>
+<li><code>fulfillment.create</code></li>
+<li><code>fulfillment.track</code></li>
+<li><code>fulfillment.confirm</code></li>
+</ul>
+<h3 id="trust">Trust</h3>
+<ul>
+<li><code>identity.verify</code></li>
+<li><code>credential.verify</code></li>
+<li><code>operation.verify</code></li>
+<li><code>manifest.verify</code> (ver <a href="NCP-0013-signatures.html#a-10-3">Anexo A.10.3</a>)</li>
+</ul>
+<p>Una entidad solo debe publicar las capacidades que realmente soporta. La declaración de una capacidad no sustituye la autorización ni garantiza que una operación concreta vaya a ser aceptada.</p>
+<h2 id="s-21">21. Estándares y tecnologías relacionadas</h2>
+<p>NCP debe reutilizar estándares existentes cuando sean adecuados, en lugar de reinventarlos.</p>
+<p>Candidatos a evaluar y fijar por versión en los RFC:</p>
+<ul>
+<li>OpenAPI para descripción de APIs.</li>
+<li>JSON Schema 2020-12 para validación de estructuras.</li>
+<li>MCP para integración con herramientas y agentes.</li>
+<li>A2A como mecanismo opcional de cooperación entre agentes.</li>
+<li>OAuth 2.0 / OpenID Connect para autenticación y autorización según perfiles.</li>
+<li>W3C Verifiable Credentials 2.0 para credenciales verificables.</li>
+<li>JWS (RFC 7515) y JWK (RFC 7517) como envelope y formato de claves de firma.</li>
+<li>JSON Canonicalization Scheme, JCS (RFC 8785) e I-JSON (RFC 7493) para la forma canónica de los objetos firmados.</li>
+<li>NIST FIPS 204 (ML-DSA) y FIPS 205 (SLH-DSA) para firmas post-cuánticas, con su serialización JOSE/COSE (RFC 9964); FIPS 206 (FN-DSA) solo cuando sea final.</li>
+<li>Algoritmos compuestos PQ/clásicos (<code>draft-ietf-jose-pq-composite-sigs</code>) como opción experimental.</li>
+<li>ISO 4217 para monedas.</li>
+<li>IANA Time Zone Database para zonas horarias.</li>
+<li>BCP 47 para etiquetas de idioma.</li>
+</ul>
+<p>Antes de congelar cada RFC se deben verificar las versiones estables y sus perfiles de interoperabilidad. No se deben tratar borradores o versiones preliminares como dependencias definitivas.</p>
+<div class="pager"><span>← <a href="NCP-0000-overview.html">NCP-0000 Visión, principios y arquitectura</a></span><span><a href="NCP-0002-entity-capability.html">NCP-0002 Entity &amp; Capability Model</a> →</span></div>
+<footer>NEXORA — Commerce without borders. Borrador experimental; no es un estándar ratificado. Actualizado 2026-12-13. Generado desde <code>spec/</code>.</footer>
+</main>
+<aside class="toc" aria-label="En esta página"><h4>En esta página</h4><ul><li class="l2"><a href="#s-7">7. Identificadores</a></li><li class="l2"><a href="#s-8">8. Operaciones y semántica común</a></li><li class="l3"><a href="#s-8-1">8.1 Intent, Command y Execution</a></li><li class="l2"><a href="#s-10">10. Catálogo inicial de capacidades</a></li><li class="l3"><a href="#discovery">Discovery</a></li><li class="l3"><a href="#catalog">Catalog</a></li><li class="l3"><a href="#availability">Availability</a></li><li class="l3"><a href="#booking">Booking</a></li><li class="l3"><a href="#commerce">Commerce</a></li><li class="l3"><a href="#payments">Payments</a></li><li class="l3"><a href="#fulfillment">Fulfillment</a></li><li class="l3"><a href="#trust">Trust</a></li><li class="l2"><a href="#s-21">21. Estándares y tecnologías relacionadas</a></li></ul></aside>
+</div>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

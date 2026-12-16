@@ -1,0 +1,9 @@
+{
+  "name": "@nexora/ncp-schemas",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JSON Schemas normativos de NCP (copiados desde /schemas en build)",
+  "license": "Apache-2.0",
+  "files": ["dist"],
+  "scripts": { "build": "node scripts/copy.mjs" }
+}

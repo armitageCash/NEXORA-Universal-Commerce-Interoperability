@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCP-0008 Bookable Profile · NEXORA NCP</title>
+<meta name="description" content="Perfil para recursos que requieren disponibilidad, retención y reserva.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="Navegación"><a class="brand" href="index.html">NEXORA<small>Nexora Commerce Protocol · v0.1.0 draft</small></a>
+<input id="q" type="search" placeholder="Buscar en la especificación…" aria-label="Buscar" autocomplete="off"><ul id="results"></ul>
+<h4>Inicio</h4><ul><li><a href="index.html">Resumen</a></li><li><a href="spec.html">Documento completo</a></li></ul>
+<h4>RFC</h4><ul><li><a href="NCP-0000-overview.html"><span>0000</span>Visión, principios y arquitectura</a></li><li><a href="NCP-0001-core.html"><span>0001</span>Core Protocol</a></li><li><a href="NCP-0002-entity-capability.html"><span>0002</span>Entity &amp; Capability Model</a></li><li><a href="NCP-0003-manifest.html"><span>0003</span>Manifest Specification</a></li><li><a href="NCP-0004-registry.html"><span>0004</span>Registry &amp; Federated Discovery</a></li><li><a href="NCP-0005-commerce-lifecycle.html"><span>0005</span>Commerce Lifecycle</a></li><li><a href="NCP-0006-trust-identity.html"><span>0006</span>Trust &amp; Identity</a></li><li><a href="NCP-0007-payment-interface.html"><span>0007</span>Payment Interface</a></li><li><a href="NCP-0008-bookable.html" aria-current="page"><span>0008</span>Bookable Profile</a></li><li><a href="NCP-0009-payable.html"><span>0009</span>Payable Profile</a></li><li><a href="NCP-0010-mcp-binding.html"><span>0010</span>MCP Binding</a></li><li><a href="NCP-0011-events.html"><span>0011</span>Events &amp; Webhooks</a></li><li><a href="NCP-0012-cross-border.html"><span>0012</span>Cross-border Commerce</a></li><li><a href="NCP-0013-signatures.html"><span>0013</span>Signatures &amp; Cryptographic Agility</a></li></ul>
+<h4>Proceso</h4><ul><li><a href="conformance.html">Conformidad</a></li><li><a href="governance.html">Gobernanza abierta</a></li><li><a href="roadmap.html">Stack, hoja de ruta y estado</a></li></ul></nav>
+<main id="top"><span class="pill">NCP-0008</span><h1 style="margin-top:.5rem">Bookable Profile</h1><div class="meta">
+<div><b>Categoría</b>Standards Track</div><div><b>Estado</b>Draft / Experimental</div>
+<div><b>Versión</b>0.1.0</div><div><b>Actualizado</b>2026-12-13</div>
+<div><b>Depende de</b><a href="NCP-0002-entity-capability.html">NCP-0002</a>, <a href="NCP-0005-commerce-lifecycle.html">NCP-0005</a></div><div><b>Origen</b>Documento fundacional: §16</div></div>
+<p class="notice">Borrador experimental. Las referencias «sección N» y «Anexo X» remiten al documento fundacional y enlazan a la RFC que contiene cada una.</p><h2 id="s-16">16. Perfil BOOKABLE</h2>
+<p>BOOKABLE cubre recursos o servicios que requieren disponibilidad, cotización, retención o reserva.</p>
+<h3 id="s-16-1">16.1 Recursos</h3>
+<p>Ejemplos:</p>
+<ul>
+<li>Habitaciones.</li>
+<li>Vehículos.</li>
+<li>Inmuebles para visitas.</li>
+<li>Conductores.</li>
+<li>Citas profesionales.</li>
+<li>Citas médicas.</li>
+<li>Asientos para eventos.</li>
+<li>Equipos en alquiler.</li>
+</ul>
+<h3 id="s-16-2">16.2 Operaciones</h3>
+<ul>
+<li><code>availability.check</code></li>
+<li><code>availability.search</code></li>
+<li><code>booking.quote</code></li>
+<li><code>booking.hold</code></li>
+<li><code>booking.create</code></li>
+<li><code>booking.confirm</code></li>
+<li><code>booking.modify</code></li>
+<li><code>booking.cancel</code></li>
+<li><code>booking.status</code></li>
+</ul>
+<h3 id="s-16-3">16.3 Disponibilidad</h3>
+<p>La respuesta de disponibilidad debe identificar recurso, intervalo, cantidad, disponibilidad y referencia de precio cuando aplique.</p>
+<p>La disponibilidad es informativa hasta que el backend del negocio acepte una retención o reserva.</p>
+<h3 id="s-16-4">16.4 Hold</h3>
+<p>Una retención puede incluir:</p>
+<ul>
+<li>ID de retención.</li>
+<li>Recurso.</li>
+<li>Intervalo.</li>
+<li>Fecha de expiración.</li>
+<li>Precio y condiciones.</li>
+<li>Política de cancelación.</li>
+<li>Entidad responsable.</li>
+</ul>
+<p>El backend del negocio controla la retención y su expiración.</p>
+<p>La confirmación solo puede proceder del backend de la entidad. Si requiere pago, debe vincularse a un estado verificado del PSP según las reglas de la entidad.</p>
+<div class="pager"><span>← <a href="NCP-0007-payment-interface.html">NCP-0007 Payment Interface</a></span><span><a href="NCP-0009-payable.html">NCP-0009 Payable Profile</a> →</span></div>
+<footer>NEXORA — Commerce without borders. Borrador experimental; no es un estándar ratificado. Actualizado 2026-12-13. Generado desde <code>spec/</code>.</footer>
+</main>
+<aside class="toc" aria-label="En esta página"><h4>En esta página</h4><ul><li class="l2"><a href="#s-16">16. Perfil BOOKABLE</a></li><li class="l3"><a href="#s-16-1">16.1 Recursos</a></li><li class="l3"><a href="#s-16-2">16.2 Operaciones</a></li><li class="l3"><a href="#s-16-3">16.3 Disponibilidad</a></li><li class="l3"><a href="#s-16-4">16.4 Hold</a></li></ul></aside>
+</div>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCP-0010 MCP Binding · NEXORA NCP</title>
+<meta name="description" content="Exposición de capacidades a agentes mediante MCP y niveles de riesgo R0–R4.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="Navegación"><a class="brand" href="index.html">NEXORA<small>Nexora Commerce Protocol · v0.1.0 draft</small></a>
+<input id="q" type="search" placeholder="Buscar en la especificación…" aria-label="Buscar" autocomplete="off"><ul id="results"></ul>
+<h4>Inicio</h4><ul><li><a href="index.html">Resumen</a></li><li><a href="spec.html">Documento completo</a></li></ul>
+<h4>RFC</h4><ul><li><a href="NCP-0000-overview.html"><span>0000</span>Visión, principios y arquitectura</a></li><li><a href="NCP-0001-core.html"><span>0001</span>Core Protocol</a></li><li><a href="NCP-0002-entity-capability.html"><span>0002</span>Entity &amp; Capability Model</a></li><li><a href="NCP-0003-manifest.html"><span>0003</span>Manifest Specification</a></li><li><a href="NCP-0004-registry.html"><span>0004</span>Registry &amp; Federated Discovery</a></li><li><a href="NCP-0005-commerce-lifecycle.html"><span>0005</span>Commerce Lifecycle</a></li><li><a href="NCP-0006-trust-identity.html"><span>0006</span>Trust &amp; Identity</a></li><li><a href="NCP-0007-payment-interface.html"><span>0007</span>Payment Interface</a></li><li><a href="NCP-0008-bookable.html"><span>0008</span>Bookable Profile</a></li><li><a href="NCP-0009-payable.html"><span>0009</span>Payable Profile</a></li><li><a href="NCP-0010-mcp-binding.html" aria-current="page"><span>0010</span>MCP Binding</a></li><li><a href="NCP-0011-events.html"><span>0011</span>Events &amp; Webhooks</a></li><li><a href="NCP-0012-cross-border.html"><span>0012</span>Cross-border Commerce</a></li><li><a href="NCP-0013-signatures.html"><span>0013</span>Signatures &amp; Cryptographic Agility</a></li></ul>
+<h4>Proceso</h4><ul><li><a href="conformance.html">Conformidad</a></li><li><a href="governance.html">Gobernanza abierta</a></li><li><a href="roadmap.html">Stack, hoja de ruta y estado</a></li></ul></nav>
+<main id="top"><span class="pill">NCP-0010</span><h1 style="margin-top:.5rem">MCP Binding</h1><div class="meta">
+<div><b>Categoría</b>Standards Track</div><div><b>Estado</b>Draft / Experimental</div>
+<div><b>Versión</b>0.1.0</div><div><b>Actualizado</b>2026-12-13</div>
+<div><b>Depende de</b><a href="NCP-0001-core.html">NCP-0001</a>, <a href="NCP-0006-trust-identity.html">NCP-0006</a></div><div><b>Origen</b>Documento fundacional: §18</div></div>
+<p class="notice">Borrador experimental. Las referencias «sección N» y «Anexo X» remiten al documento fundacional y enlazan a la RFC que contiene cada una.</p><h2 id="s-18">18. MCP Binding</h2>
+<p>MCP es una interfaz para exponer capacidades de NCP a agentes compatibles. No reemplaza la semántica comercial ni la autoridad del negocio.</p>
+<h3 id="s-18-1">18.1 Tools propuestas</h3>
+<ul>
+<li><code>nexora.discover</code></li>
+<li><code>nexora.entity.describe</code></li>
+<li><code>nexora.capabilities.list</code></li>
+<li><code>nexora.catalog.search</code></li>
+<li><code>nexora.availability.check</code></li>
+<li><code>nexora.quote.create</code></li>
+<li><code>nexora.booking.request</code></li>
+<li><code>nexora.order.request</code></li>
+<li><code>nexora.payment.prepare</code></li>
+<li><code>nexora.operation.status</code></li>
+<li><code>nexora.payment.status</code></li>
+<li><code>nexora.operation.cancel</code></li>
+</ul>
+<p>Los nombres son propuestas de diseño y deben revisarse contra las convenciones de la versión MCP seleccionada al implementar.</p>
+<h3 id="s-18-2">18.2 Niveles de riesgo</h3>
+<table style="width:97%;">
+<colgroup>
+<col style="width: 32%" />
+<col style="width: 32%" />
+<col style="width: 32%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Nivel</th>
+<th style="text-align: left;">Ejemplos</th>
+<th style="text-align: left;">Controles</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">R0</td>
+<td style="text-align: left;">Descubrimiento</td>
+<td style="text-align: left;">Acceso público limitado</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">R1</td>
+<td style="text-align: left;">Consulta de disponibilidad</td>
+<td style="text-align: left;">Límites y validación</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">R2</td>
+<td style="text-align: left;">Cotización</td>
+<td style="text-align: left;">Validación de contexto y vigencia</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">R3</td>
+<td style="text-align: left;">Solicitud de reserva u orden</td>
+<td style="text-align: left;">Autorización y confirmación del usuario</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">R4</td>
+<td style="text-align: left;">Captura, cargo o reembolso</td>
+<td style="text-align: left;">Autorización reforzada y controles explícitos</td>
+</tr>
+</tbody>
+</table>
+<p>Un agente puede preparar una operación sin completarla. Las acciones de mayor impacto requieren autorización explícita y controles acordes al riesgo. No se deben transmitir credenciales privadas o datos de tarjetas a MCP.</p>
+<div class="pager"><span>← <a href="NCP-0009-payable.html">NCP-0009 Payable Profile</a></span><span><a href="NCP-0011-events.html">NCP-0011 Events &amp; Webhooks</a> →</span></div>
+<footer>NEXORA — Commerce without borders. Borrador experimental; no es un estándar ratificado. Actualizado 2026-12-13. Generado desde <code>spec/</code>.</footer>
+</main>
+<aside class="toc" aria-label="En esta página"><h4>En esta página</h4><ul><li class="l2"><a href="#s-18">18. MCP Binding</a></li><li class="l3"><a href="#s-18-1">18.1 Tools propuestas</a></li><li class="l3"><a href="#s-18-2">18.2 Niveles de riesgo</a></li></ul></aside>
+</div>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

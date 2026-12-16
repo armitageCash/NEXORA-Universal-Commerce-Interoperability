@@ -1,0 +1,18 @@
+[package]
+name = "ncp-cli"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "CLI de NEXORA/NCP: inspección del registro de algoritmos y, más adelante, canon/sign/verify"
+publish = false
+
+[[bin]]
+name = "ncp"
+path = "src/main.rs"
+
+[dependencies]
+ncp-core = { workspace = true }
+
+[lints]
+workspace = true

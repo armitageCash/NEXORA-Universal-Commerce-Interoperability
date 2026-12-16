@@ -1,0 +1,9 @@
+# RF-063: `.env` lleva credenciales y no se versiona.
+/target
+.env
+*.log
+
+# La base local la crea `rdd migrate` y lleva datos de usuario (RF-063).
+*.db
+*.db-shm
+*.db-wal

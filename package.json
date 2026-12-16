@@ -1,0 +1,22 @@
+{
+  "name": "nexora",
+  "private": true,
+  "version": "0.1.0",
+  "description": "NEXORA — Universal Commerce Interoperability (monorepo)",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@12.29.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev:web": "pnpm --filter @nexora/registry-web dev",
+    "build:web": "pnpm --filter @nexora/registry-web build",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "schemas:validate": "node scripts/validate-schemas.mjs",
+    "site": "node scripts/build-site.mjs",
+    "site:check": "node scripts/build-site.mjs --check"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1"
+  }
+}

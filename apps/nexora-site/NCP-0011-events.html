@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCP-0011 Events &amp; Webhooks · NEXORA NCP</title>
+<meta name="description" content="Catálogo y envelope de eventos, entrega al menos una vez y orden por agregado.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="Navegación"><a class="brand" href="index.html">NEXORA<small>Nexora Commerce Protocol · v0.1.0 draft</small></a>
+<input id="q" type="search" placeholder="Buscar en la especificación…" aria-label="Buscar" autocomplete="off"><ul id="results"></ul>
+<h4>Inicio</h4><ul><li><a href="index.html">Resumen</a></li><li><a href="spec.html">Documento completo</a></li></ul>
+<h4>RFC</h4><ul><li><a href="NCP-0000-overview.html"><span>0000</span>Visión, principios y arquitectura</a></li><li><a href="NCP-0001-core.html"><span>0001</span>Core Protocol</a></li><li><a href="NCP-0002-entity-capability.html"><span>0002</span>Entity &amp; Capability Model</a></li><li><a href="NCP-0003-manifest.html"><span>0003</span>Manifest Specification</a></li><li><a href="NCP-0004-registry.html"><span>0004</span>Registry &amp; Federated Discovery</a></li><li><a href="NCP-0005-commerce-lifecycle.html"><span>0005</span>Commerce Lifecycle</a></li><li><a href="NCP-0006-trust-identity.html"><span>0006</span>Trust &amp; Identity</a></li><li><a href="NCP-0007-payment-interface.html"><span>0007</span>Payment Interface</a></li><li><a href="NCP-0008-bookable.html"><span>0008</span>Bookable Profile</a></li><li><a href="NCP-0009-payable.html"><span>0009</span>Payable Profile</a></li><li><a href="NCP-0010-mcp-binding.html"><span>0010</span>MCP Binding</a></li><li><a href="NCP-0011-events.html" aria-current="page"><span>0011</span>Events &amp; Webhooks</a></li><li><a href="NCP-0012-cross-border.html"><span>0012</span>Cross-border Commerce</a></li><li><a href="NCP-0013-signatures.html"><span>0013</span>Signatures &amp; Cryptographic Agility</a></li></ul>
+<h4>Proceso</h4><ul><li><a href="conformance.html">Conformidad</a></li><li><a href="governance.html">Gobernanza abierta</a></li><li><a href="roadmap.html">Stack, hoja de ruta y estado</a></li></ul></nav>
+<main id="top"><span class="pill">NCP-0011</span><h1 style="margin-top:.5rem">Events &amp; Webhooks</h1><div class="meta">
+<div><b>Categoría</b>Standards Track</div><div><b>Estado</b>Draft / Experimental</div>
+<div><b>Versión</b>0.1.0</div><div><b>Actualizado</b>2026-12-13</div>
+<div><b>Depende de</b><a href="NCP-0001-core.html">NCP-0001</a>, <a href="NCP-0013-signatures.html">NCP-0013</a></div><div><b>Origen</b>Documento fundacional: §19</div></div>
+<p class="notice">Borrador experimental. Las referencias «sección N» y «Anexo X» remiten al documento fundacional y enlazan a la RFC que contiene cada una.</p><h2 id="s-19">19. Events &amp; Webhooks</h2>
+<p>Eventos iniciales propuestos:</p>
+<ul>
+<li><code>entity.created</code></li>
+<li><code>entity.updated</code></li>
+<li><code>manifest.updated</code></li>
+<li><code>booking.requested</code></li>
+<li><code>booking.accepted</code></li>
+<li><code>booking.confirmed</code></li>
+<li><code>booking.expired</code></li>
+<li><code>booking.cancelled</code></li>
+<li><code>order.created</code></li>
+<li><code>order.accepted</code></li>
+<li><code>order.completed</code></li>
+<li><code>payment.created</code></li>
+<li><code>payment.authorized</code></li>
+<li><code>payment.captured</code></li>
+<li><code>payment.failed</code></li>
+<li><code>payment.refunded</code></li>
+<li><code>fulfillment.started</code></li>
+<li><code>fulfillment.completed</code></li>
+<li><code>keyset.updated</code></li>
+<li><code>key.revoked</code></li>
+</ul>
+<p>Envelope conceptual:</p>
+<pre class="json"><code>{
+  &quot;event_id&quot;: &quot;event-unique-id&quot;,
+  &quot;type&quot;: &quot;booking.confirmed&quot;,
+  &quot;version&quot;: &quot;0.1.0&quot;,
+  &quot;source&quot;: &quot;ncp:entity:example:business&quot;,
+  &quot;occurred_at&quot;: &quot;2026-12-13T12:00:00Z&quot;,
+  &quot;operation_id&quot;: &quot;operation-unique-id&quot;,
+  &quot;correlation_id&quot;: &quot;correlation-id&quot;,
+  &quot;expires_at&quot;: &quot;2026-12-13T12:05:00Z&quot;,
+  &quot;data&quot;: {},
+  &quot;signatures&quot;: []
+}</code></pre>
+<p>No debe asumirse entrega exactly-once. Los consumidores deben tolerar duplicados y eventos fuera de orden. Se requieren firmas (<a href="NCP-0013-signatures.html#a-13">Anexo A.13</a>), reintentos, dead-letter handling e idempotencia. El orden, cuando sea necesario, debe definirse por agregado o entidad.</p>
+<div class="pager"><span>← <a href="NCP-0010-mcp-binding.html">NCP-0010 MCP Binding</a></span><span><a href="NCP-0012-cross-border.html">NCP-0012 Cross-border Commerce</a> →</span></div>
+<footer>NEXORA — Commerce without borders. Borrador experimental; no es un estándar ratificado. Actualizado 2026-12-13. Generado desde <code>spec/</code>.</footer>
+</main>
+<aside class="toc" aria-label="En esta página"><h4>En esta página</h4><ul><li class="l2"><a href="#s-19">19. Events &amp;amp; Webhooks</a></li></ul></aside>
+</div>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

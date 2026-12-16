@@ -1,0 +1,8 @@
+# Configuración de rdd (RDD-SPEC §15). Secciones adicionales: genere un proyecto de referencia con
+#   rdd new ref --database postgres --no-example
+# y compare. Aquí solo lo que se conoce de la CLI documentada.
+
+[database]
+provider = "postgres"
+url_env = "DATABASE_URL"       # Supabase: conexión directa o pooler en MODO SESIÓN (adr/0002)
+migrations_dir = "migrations"  # única fuente de migraciones (adr/0004)

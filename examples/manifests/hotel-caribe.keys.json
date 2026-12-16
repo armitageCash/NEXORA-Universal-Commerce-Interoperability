@@ -1,0 +1,56 @@
+{
+  "entity_id": "ncp:entity:co:business:hotel-caribe",
+  "keyset": {
+    "version": "0.1.0",
+    "sequence": 1,
+    "updated_at": "2026-12-13T12:00:00Z",
+    "expires_at": "2027-03-13T12:00:00Z"
+  },
+  "keys": [
+    {
+      "kid": "ncp:key:sha256:EdKeyExample0000000000000000000000000000000",
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "alg": "Ed25519",
+      "use": "sig",
+      "ncp": {
+        "purposes": [
+          "manifest",
+          "operation",
+          "event"
+        ],
+        "status": "active",
+        "not_before": "2026-12-13T00:00:00Z",
+        "not_after": "2027-12-13T00:00:00Z"
+      }
+    },
+    {
+      "kid": "ncp:key:sha256:MlDsaKeyExample0000000000000000000000000000",
+      "kty": "AKP",
+      "alg": "ML-DSA-65",
+      "pub": "PLACEHOLDER_NOT_A_REAL_ML_DSA_65_PUBLIC_KEY",
+      "use": "sig",
+      "ncp": {
+        "purposes": [
+          "manifest",
+          "operation",
+          "event"
+        ],
+        "status": "active",
+        "not_before": "2026-12-13T00:00:00Z",
+        "not_after": "2027-12-13T00:00:00Z"
+      }
+    }
+  ],
+  "signatures": [
+    {
+      "protected": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoibmNwOmtleTpzaGEyNTY6RWRLZXlFeGFtcGxlMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsInR5cCI6Im5jcC1rZXlzZXQrandzIiwiaWF0IjoxNzk3MTYzMjAwfQ",
+      "signature": "PLACEHOLDER_NOT_A_REAL_ED25519_SIGNATURE"
+    },
+    {
+      "protected": "eyJhbGciOiJNTC1EU0EtNjUiLCJraWQiOiJuY3A6a2V5OnNoYTI1NjpNbERzYUtleUV4YW1wbGUwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwidHlwIjoibmNwLWtleXNldCtqd3MiLCJpYXQiOjE3OTcxNjMyMDB9",
+      "signature": "PLACEHOLDER_NOT_A_REAL_ML_DSA_65_SIGNATURE"
+    }
+  ]
+}

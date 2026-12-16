@@ -1,0 +1,7 @@
+packages:
+  - "apps/registry-web"
+  - "packages/*"
+
+allowBuilds:
+  "@tanstack/vue-router": false
+  vue-demi: false

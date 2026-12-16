@@ -1,0 +1,12 @@
+{
+  "registry_id": "registry.example.org",
+  "visibility": "public",
+  "min_trust_level": 0,
+  "accepted_profiles": [
+    "SIG-C1",
+    "SIG-H1",
+    "SIG-P1",
+    "SIG-H2",
+    "SIG-A1"
+  ]
+}

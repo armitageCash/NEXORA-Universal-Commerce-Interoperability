@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexora.example/schemas/registry/registry-info.schema.json",
+  "title": "NCP Registry Info",
+  "description": "/.well-known/ncp/registry.json (Anexo B.6).",
+  "type": "object",
+  "required": ["registry_id", "visibility", "accepted_profiles"],
+  "properties": {
+    "registry_id": { "type": "string", "minLength": 1 },
+    "visibility": { "enum": ["public", "private"] },
+    "min_trust_level": { "$ref": "../core/common.schema.json#/$defs/trustLevel" },
+    "accepted_profiles": { "type": "array", "items": { "enum": ["SIG-C1", "SIG-H1", "SIG-P1", "SIG-H2", "SIG-A1", "SIG-X1"] }, "minItems": 1 },
+    "keyset_uri": { "type": "string", "format": "uri" }
+  }
+}

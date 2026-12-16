@@ -1,0 +1,11 @@
+{
+  "name": "@nexora/ncp-sdk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SDK TypeScript de NCP: identificadores, base64url y registro de algoritmos (espejo de crates/ncp-core)",
+  "license": "Apache-2.0",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc --noEmit", "test": "vitest run" },
+  "devDependencies": { "typescript": "~5.9.3", "vitest": "^5.1.2" }
+}

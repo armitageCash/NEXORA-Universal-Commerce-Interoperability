@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexora.example/schemas/registry/change-entry.schema.json",
+  "title": "NCP Registry Change Entry",
+  "description": "Entrada de GET /v1/changes (Anexo B.8). entry_hash = hex(SHA-256(prev_hash|seq|kind|ncp_id|ref_digest_o_vacío)).",
+  "type": "object",
+  "required": ["seq", "kind", "ncp_id", "prev_hash", "entry_hash"],
+  "additionalProperties": false,
+  "properties": {
+    "seq": { "type": "integer", "minimum": 1 },
+    "kind": { "enum": ["entity.created", "entity.updated", "entity.suspended", "entity.withdrawn", "manifest.updated", "manifest.expired", "keyset.updated", "key.revoked"] },
+    "ncp_id": { "$ref": "../core/common.schema.json#/$defs/entityId" },
+    "ref_digest": { "oneOf": [{ "$ref": "../core/common.schema.json#/$defs/digest" }, { "type": "null" }] },
+    "prev_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "entry_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "created_at": { "type": "string", "format": "date-time" }
+  }
+}

@@ -1,0 +1,23 @@
+# Postgres local para desarrollo. Las migraciones son SQL estándar: no requieren Supabase.
+services:
+  db:
+    image: postgres:16
+    container_name: nexora-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: nexora
+    ports:
+      - "5432:5432"
+    volumes:
+      - nexora-pg:/var/lib/postgresql/data
+      # Roles que Supabase ya trae; la migración 0006 los revoca si existen.
+      - ./init-roles.sql:/docker-entrypoint-initdb.d/00-roles.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d nexora"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  nexora-pg:

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexora.example/schemas/signature/signature-policy.schema.json",
+  "title": "NCP Signature Policy",
+  "description": "trust.signature_policy (Anexo A.7). No existe modo `any`.",
+  "type": "object",
+  "required": ["profile", "mode", "required_algs", "keyset_uri"],
+  "additionalProperties": false,
+  "properties": {
+    "profile": { "type": "string", "enum": ["SIG-C1", "SIG-H1", "SIG-P1", "SIG-H2", "SIG-A1", "SIG-X1"] },
+    "mode": { "enum": ["all", "threshold"] },
+    "required_algs": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1, "maxItems": 8, "uniqueItems": true },
+    "min_pq": { "type": "integer", "minimum": 0, "maximum": 8 },
+    "keyset_uri": { "type": "string", "format": "uri", "pattern": "^https://" },
+    "effective_from": { "type": "string", "format": "date-time" }
+  }
+}

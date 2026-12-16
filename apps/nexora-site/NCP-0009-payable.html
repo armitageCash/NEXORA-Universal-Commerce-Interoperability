@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCP-0009 Payable Profile · NEXORA NCP</title>
+<meta name="description" content="Perfil para bienes, servicios y obligaciones que se cotizan, ordenan o pagan.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="Navegación"><a class="brand" href="index.html">NEXORA<small>Nexora Commerce Protocol · v0.1.0 draft</small></a>
+<input id="q" type="search" placeholder="Buscar en la especificación…" aria-label="Buscar" autocomplete="off"><ul id="results"></ul>
+<h4>Inicio</h4><ul><li><a href="index.html">Resumen</a></li><li><a href="spec.html">Documento completo</a></li></ul>
+<h4>RFC</h4><ul><li><a href="NCP-0000-overview.html"><span>0000</span>Visión, principios y arquitectura</a></li><li><a href="NCP-0001-core.html"><span>0001</span>Core Protocol</a></li><li><a href="NCP-0002-entity-capability.html"><span>0002</span>Entity &amp; Capability Model</a></li><li><a href="NCP-0003-manifest.html"><span>0003</span>Manifest Specification</a></li><li><a href="NCP-0004-registry.html"><span>0004</span>Registry &amp; Federated Discovery</a></li><li><a href="NCP-0005-commerce-lifecycle.html"><span>0005</span>Commerce Lifecycle</a></li><li><a href="NCP-0006-trust-identity.html"><span>0006</span>Trust &amp; Identity</a></li><li><a href="NCP-0007-payment-interface.html"><span>0007</span>Payment Interface</a></li><li><a href="NCP-0008-bookable.html"><span>0008</span>Bookable Profile</a></li><li><a href="NCP-0009-payable.html" aria-current="page"><span>0009</span>Payable Profile</a></li><li><a href="NCP-0010-mcp-binding.html"><span>0010</span>MCP Binding</a></li><li><a href="NCP-0011-events.html"><span>0011</span>Events &amp; Webhooks</a></li><li><a href="NCP-0012-cross-border.html"><span>0012</span>Cross-border Commerce</a></li><li><a href="NCP-0013-signatures.html"><span>0013</span>Signatures &amp; Cryptographic Agility</a></li></ul>
+<h4>Proceso</h4><ul><li><a href="conformance.html">Conformidad</a></li><li><a href="governance.html">Gobernanza abierta</a></li><li><a href="roadmap.html">Stack, hoja de ruta y estado</a></li></ul></nav>
+<main id="top"><span class="pill">NCP-0009</span><h1 style="margin-top:.5rem">Payable Profile</h1><div class="meta">
+<div><b>Categoría</b>Standards Track</div><div><b>Estado</b>Draft / Experimental</div>
+<div><b>Versión</b>0.1.0</div><div><b>Actualizado</b>2026-12-13</div>
+<div><b>Depende de</b><a href="NCP-0002-entity-capability.html">NCP-0002</a>, <a href="NCP-0005-commerce-lifecycle.html">NCP-0005</a>, <a href="NCP-0007-payment-interface.html">NCP-0007</a></div><div><b>Origen</b>Documento fundacional: §17</div></div>
+<p class="notice">Borrador experimental. Las referencias «sección N» y «Anexo X» remiten al documento fundacional y enlazan a la RFC que contiene cada una.</p><h2 id="s-17">17. Perfil PAYABLE</h2>
+<p>PAYABLE cubre bienes, servicios u obligaciones que pueden cotizarse, ordenarse o pagarse.</p>
+<h3 id="s-17-1">17.1 Casos de uso</h3>
+<ul>
+<li>Retail.</li>
+<li>Restaurantes.</li>
+<li>Delivery.</li>
+<li>Servicios públicos.</li>
+<li>Telecomunicaciones.</li>
+<li>Suscripciones.</li>
+<li>Educación.</li>
+<li>Facturas.</li>
+<li>Servicios profesionales.</li>
+</ul>
+<h3 id="s-17-2">17.2 Operaciones</h3>
+<ul>
+<li><code>catalog.search</code></li>
+<li><code>catalog.get</code></li>
+<li><code>quote.create</code></li>
+<li><code>order.create</code></li>
+<li><code>order.status</code></li>
+<li><code>invoice.get</code></li>
+<li><code>payment.prepare</code></li>
+<li><code>payment.status</code></li>
+<li><code>payment.refund</code></li>
+</ul>
+<h3 id="s-17-3">17.3 Conceptos diferenciados</h3>
+<ul>
+<li><strong>Purchase:</strong> compra de un bien o servicio.</li>
+<li><strong>Invoice:</strong> documento de cobro emitido.</li>
+<li><strong>Bill:</strong> obligación pendiente de pago.</li>
+<li><strong>Subscription:</strong> relación de cobro recurrente.</li>
+<li><strong>Service Charge:</strong> cargo por un servicio.</li>
+</ul>
+<p>Un <code>Bill</code> puede incluir emisor, referencia protegida del cliente, importe pendiente, moneda, vencimiento, estado y métodos de pago.</p>
+<p>Las referencias de clientes y las obligaciones privadas no deben publicarse en discovery.</p>
+<div class="pager"><span>← <a href="NCP-0008-bookable.html">NCP-0008 Bookable Profile</a></span><span><a href="NCP-0010-mcp-binding.html">NCP-0010 MCP Binding</a> →</span></div>
+<footer>NEXORA — Commerce without borders. Borrador experimental; no es un estándar ratificado. Actualizado 2026-12-13. Generado desde <code>spec/</code>.</footer>
+</main>
+<aside class="toc" aria-label="En esta página"><h4>En esta página</h4><ul><li class="l2"><a href="#s-17">17. Perfil PAYABLE</a></li><li class="l3"><a href="#s-17-1">17.1 Casos de uso</a></li><li class="l3"><a href="#s-17-2">17.2 Operaciones</a></li><li class="l3"><a href="#s-17-3">17.3 Conceptos diferenciados</a></li></ul></aside>
+</div>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

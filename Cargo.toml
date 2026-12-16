@@ -1,0 +1,28 @@
+[workspace]
+resolver = "3"
+members = [
+  "apps/registry-api",
+  "crates/ncp-core",
+  "crates/ncp-canon",
+  "crates/ncp-sign",
+  "crates/ncp-verify",
+  "crates/ncp-cli",
+]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.94"          # MSRV de rdd 0.15.x (SQLx 0.9); ver adr/0001
+license = "Apache-2.0"
+repository = "https://github.com/OWNER/nexora"   # TODO: reemplazar al crear el repositorio
+
+[workspace.dependencies]
+ncp-core   = { path = "crates/ncp-core" }
+ncp-canon  = { path = "crates/ncp-canon" }
+ncp-sign   = { path = "crates/ncp-sign" }
+ncp-verify = { path = "crates/ncp-verify" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }

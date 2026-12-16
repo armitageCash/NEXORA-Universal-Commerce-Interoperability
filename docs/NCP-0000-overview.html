@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCP-0000 Visión, principios y arquitectura · NEXORA NCP</title>
+<meta name="description" content="Qué es y qué no es NEXORA, principios fundacionales, decisiones confirmadas y arquitectura lógica.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="Navegación"><a class="brand" href="index.html">NEXORA<small>Nexora Commerce Protocol · v0.1.0 draft</small></a>
+<input id="q" type="search" placeholder="Buscar en la especificación…" aria-label="Buscar" autocomplete="off"><ul id="results"></ul>
+<h4>Inicio</h4><ul><li><a href="index.html">Resumen</a></li><li><a href="spec.html">Documento completo</a></li></ul>
+<h4>RFC</h4><ul><li><a href="NCP-0000-overview.html" aria-current="page"><span>0000</span>Visión, principios y arquitectura</a></li><li><a href="NCP-0001-core.html"><span>0001</span>Core Protocol</a></li><li><a href="NCP-0002-entity-capability.html"><span>0002</span>Entity &amp; Capability Model</a></li><li><a href="NCP-0003-manifest.html"><span>0003</span>Manifest Specification</a></li><li><a href="NCP-0004-registry.html"><span>0004</span>Registry &amp; Federated Discovery</a></li><li><a href="NCP-0005-commerce-lifecycle.html"><span>0005</span>Commerce Lifecycle</a></li><li><a href="NCP-0006-trust-identity.html"><span>0006</span>Trust &amp; Identity</a></li><li><a href="NCP-0007-payment-interface.html"><span>0007</span>Payment Interface</a></li><li><a href="NCP-0008-bookable.html"><span>0008</span>Bookable Profile</a></li><li><a href="NCP-0009-payable.html"><span>0009</span>Payable Profile</a></li><li><a href="NCP-0010-mcp-binding.html"><span>0010</span>MCP Binding</a></li><li><a href="NCP-0011-events.html"><span>0011</span>Events &amp; Webhooks</a></li><li><a href="NCP-0012-cross-border.html"><span>0012</span>Cross-border Commerce</a></li><li><a href="NCP-0013-signatures.html"><span>0013</span>Signatures &amp; Cryptographic Agility</a></li></ul>
+<h4>Proceso</h4><ul><li><a href="conformance.html">Conformidad</a></li><li><a href="governance.html">Gobernanza abierta</a></li><li><a href="roadmap.html">Stack, hoja de ruta y estado</a></li></ul></nav>
+<main id="top"><span class="pill">NCP-0000</span><h1 style="margin-top:.5rem">Visión, principios y arquitectura</h1><div class="meta">
+<div><b>Categoría</b>Informational</div><div><b>Estado</b>Draft / Experimental</div>
+<div><b>Versión</b>0.1.0</div><div><b>Actualizado</b>2026-12-13</div>
+<div><b>Depende de</b>—</div><div><b>Origen</b>Documento fundacional: §1, §2, §3, §4, §5</div></div>
+<p class="notice">Borrador experimental. Las referencias «sección N» y «Anexo X» remiten al documento fundacional y enlazan a la RFC que contiene cada una.</p><h2 id="s-1">1. Resumen ejecutivo</h2>
+<p>NEXORA es una infraestructura abierta de interoperabilidad comercial. Permite que negocios, organizaciones y otros participantes económicos publiquen sus entidades y capacidades mediante manifiestos legibles por máquinas, sean descubiertos a través de registros federados y reciban solicitudes comerciales desde aplicaciones, plataformas y agentes de inteligencia artificial.</p>
+<p>NEXORA no pretende ser un marketplace, PSP, ERP, CRM, OTA, superapp ni agente de IA. Su función es definir un lenguaje común y mecanismos interoperables para descubrir capacidades y solicitar operaciones comerciales entre sistemas independientes.</p>
+<p>El protocolo no se apropia de la identidad, los datos, la ejecución ni el dinero de los participantes:</p>
+<ul>
+<li>Cada entidad conserva el control de su backend y de la ejecución de sus operaciones.</li>
+<li>Cada proveedor de pagos conserva la autoridad sobre autorización, captura, liquidación y reembolso.</li>
+<li>Los registros federados facilitan descubrimiento; no confirman disponibilidad ni ejecutan transacciones.</li>
+<li>Las aplicaciones y agentes actúan dentro de los permisos otorgados por los participantes.</li>
+</ul>
+<p>La especificación es abierta y agnóstica respecto al lenguaje, base de datos, hosting, proveedor de pagos y gateway utilizado.</p>
+<h2 id="s-2">2. Principios fundacionales</h2>
+<ol type="1">
+<li><strong>Abierto:</strong> cualquier participante puede implementar el protocolo sin solicitar permiso ni pagar regalías por el uso de la especificación.</li>
+<li><strong>Interoperable:</strong> una aplicación puede descubrir e interactuar con entidades sin desarrollar una integración privada para cada negocio.</li>
+<li><strong>Federado:</strong> múltiples operadores pueden mantener registros independientes e intercambiar referencias.</li>
+<li><strong>Autoridad distribuida:</strong> cada participante mantiene la autoridad sobre los recursos y operaciones que controla.</li>
+<li><strong>Neutralidad tecnológica:</strong> no se impone lenguaje, infraestructura, base de datos, proveedor de pagos ni modelo de despliegue.</li>
+<li><strong>Seguridad por diseño:</strong> identidad, autorización, idempotencia, procedencia y verificación son parte del protocolo.</li>
+<li><strong>Extensible:</strong> los perfiles comerciales y jurisdiccionales pueden evolucionar sin romper el núcleo.</li>
+<li><strong>Global desde el diseño:</strong> el núcleo no codifica reglas exclusivas de Colombia; las particularidades se expresan mediante perfiles jurisdiccionales.</li>
+<li><strong>Privacidad:</strong> los manifiestos publican capacidades comerciales, no secretos ni datos personales de clientes.</li>
+<li><strong>Separación de responsabilidades:</strong> descubrimiento, intención, solicitud, ejecución y liquidación son conceptos distintos.</li>
+</ol>
+<p>La apertura de la especificación no significa que los datos privados, credenciales, operaciones o transacciones sean públicos.</p>
+<h2 id="s-3">3. Qué es y qué no es NEXORA</h2>
+<h3 id="s-3-1">3.1 Es</h3>
+<ul>
+<li>Una especificación abierta de interoperabilidad comercial.</li>
+<li>Un modelo común de entidades, capacidades y operaciones.</li>
+<li>Un formato de manifiesto machine-readable.</li>
+<li>Un mecanismo de descubrimiento federado.</li>
+<li>Un conjunto de interfaces para conectar aplicaciones y agentes.</li>
+<li>Un conjunto de pruebas de conformidad y componentes de referencia.</li>
+</ul>
+<h3 id="s-3-2">3.2 No es</h3>
+<ul>
+<li>Un marketplace centralizado.</li>
+<li>Un procesador o custodio de pagos.</li>
+<li>Un ERP o CRM.</li>
+<li>Un proveedor obligatorio de identidad.</li>
+<li>Un motor que decide por los negocios.</li>
+<li>Un sistema central que almacena todas las operaciones comerciales.</li>
+<li>Un sustituto de las leyes, licencias o regulaciones de cada jurisdicción.</li>
+</ul>
+<h2 id="s-4">4. Decisiones arquitectónicas confirmadas</h2>
+<p>Estas decisiones constituyen la base del diseño de NCP 0.1.0:</p>
+<table style="width:97%;">
+<colgroup>
+<col style="width: 48%" />
+<col style="width: 48%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Área</th>
+<th style="text-align: left;">Decisión</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Publicación</td>
+<td style="text-align: left;">Abierta, con niveles diferenciados de confianza</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Descubrimiento</td>
+<td style="text-align: left;">Federación de registros independientes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Ejecución</td>
+<td style="text-align: left;">El backend de la entidad conserva la autoridad final</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Pagos</td>
+<td style="text-align: left;">El PSP controla los estados financieros autoritativos</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Perfiles iniciales</td>
+<td style="text-align: left;">BOOKABLE y PAYABLE</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Núcleo</td>
+<td style="text-align: left;">Compartido, extensible y agnóstico</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Despliegue</td>
+<td style="text-align: left;">Centralizado, federado o self-hosted según implementación</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Transporte</td>
+<td style="text-align: left;">HTTP/JSON y bindings adicionales como MCP</td>
+</tr>
+</tbody>
+</table>
+<p>Los registros pueden indexar información, pero no pueden modificar las capacidades de una entidad, confirmar reservas, autorizar pagos ni sustituir el backend de negocio.</p>
+<h2 id="s-5">5. Arquitectura lógica</h2>
+<p>NCP separa la semántica comercial de los mecanismos de transporte.</p>
+<pre class="text"><code>┌──────────────────────────────────────────────────────────┐
+│                    EXPERIENCE LAYER                       │
+│ Web · Mobile · Enterprise Apps · AI Agents · Assistants   │
+├──────────────────────────────────────────────────────────┤
+│                   CONNECTIVITY LAYER                      │
+│ HTTP/JSON · MCP · A2A · SDKs · Webhooks                   │
+├──────────────────────────────────────────────────────────┤
+│                  COMMERCE PROTOCOL                        │
+│ Entity · Capability · Catalog · Quote · Booking · Order  │
+│ Payment Intent · Fulfillment · Events                     │
+├──────────────────────────────────────────────────────────┤
+│                 TRUST &amp; FEDERATION                        │
+│ Identity · Authorization · Credentials · Discovery       │
+│ Registries · Provenance · Routing                         │
+├──────────────────────────────────────────────────────────┤
+│                  INFRASTRUCTURE                            │
+│ Business Backends · Databases · PSPs · Regional Nodes     │
+│ Cloud · On-premise · Self-hosted                           │
+└──────────────────────────────────────────────────────────┘</code></pre>
+<p>REST, MCP y A2A son interfaces o bindings. No definen por sí mismos el significado de una reserva, orden o pago.</p>
+<h3 id="s-5-1">5.1 Componentes del ecosistema</h3>
+<ul>
+<li><strong>NCP — Nexora Commerce Protocol:</strong> especificación universal de operaciones comerciales.</li>
+<li><strong>NCP Manifest:</strong> declaración machine-readable de una entidad y sus capacidades.</li>
+<li><strong>Nexora Registry:</strong> registro independiente de entidades y manifiestos.</li>
+<li><strong>Federation Layer:</strong> intercambio de referencias y metadatos entre registros.</li>
+<li><strong>Global Gateway:</strong> componente opcional para descubrimiento, resolución y enrutamiento.</li>
+<li><strong>Nexora MCP:</strong> binding para exponer capacidades a agentes compatibles con MCP.</li>
+<li><strong>Payment Interface:</strong> contrato común para integrar PSP independientes.</li>
+<li><strong>SDK:</strong> librerías para facilitar implementaciones.</li>
+<li><strong>Signer/Verifier:</strong> componentes de referencia para canonicalización, emisión y verificación de firmas (<a href="NCP-0013-signatures.html#annex-a">Anexo A</a>).</li>
+<li><strong>Conformance Suite:</strong> pruebas automatizadas de compatibilidad.</li>
+</ul>
+<p>Ningún componente de referencia es obligatorio para implementar el protocolo.</p>
+<div class="pager"><span></span><span><a href="NCP-0001-core.html">NCP-0001 Core Protocol</a> →</span></div>
+<footer>NEXORA — Commerce without borders. Borrador experimental; no es un estándar ratificado. Actualizado 2026-12-13. Generado desde <code>spec/</code>.</footer>
+</main>
+<aside class="toc" aria-label="En esta página"><h4>En esta página</h4><ul><li class="l2"><a href="#s-1">1. Resumen ejecutivo</a></li><li class="l2"><a href="#s-2">2. Principios fundacionales</a></li><li class="l2"><a href="#s-3">3. Qué es y qué no es NEXORA</a></li><li class="l3"><a href="#s-3-1">3.1 Es</a></li><li class="l3"><a href="#s-3-2">3.2 No es</a></li><li class="l2"><a href="#s-4">4. Decisiones arquitectónicas confirmadas</a></li><li class="l2"><a href="#s-5">5. Arquitectura lógica</a></li><li class="l3"><a href="#s-5-1">5.1 Componentes del ecosistema</a></li></ul></aside>
+</div>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCP-0005 Commerce Lifecycle · NEXORA NCP</title>
+<meta name="description" content="Estados universales, autoridad por tipo de hecho y operaciones de larga duración.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="Navegación"><a class="brand" href="index.html">NEXORA<small>Nexora Commerce Protocol · v0.1.0 draft</small></a>
+<input id="q" type="search" placeholder="Buscar en la especificación…" aria-label="Buscar" autocomplete="off"><ul id="results"></ul>
+<h4>Inicio</h4><ul><li><a href="index.html">Resumen</a></li><li><a href="spec.html">Documento completo</a></li></ul>
+<h4>RFC</h4><ul><li><a href="NCP-0000-overview.html"><span>0000</span>Visión, principios y arquitectura</a></li><li><a href="NCP-0001-core.html"><span>0001</span>Core Protocol</a></li><li><a href="NCP-0002-entity-capability.html"><span>0002</span>Entity &amp; Capability Model</a></li><li><a href="NCP-0003-manifest.html"><span>0003</span>Manifest Specification</a></li><li><a href="NCP-0004-registry.html"><span>0004</span>Registry &amp; Federated Discovery</a></li><li><a href="NCP-0005-commerce-lifecycle.html" aria-current="page"><span>0005</span>Commerce Lifecycle</a></li><li><a href="NCP-0006-trust-identity.html"><span>0006</span>Trust &amp; Identity</a></li><li><a href="NCP-0007-payment-interface.html"><span>0007</span>Payment Interface</a></li><li><a href="NCP-0008-bookable.html"><span>0008</span>Bookable Profile</a></li><li><a href="NCP-0009-payable.html"><span>0009</span>Payable Profile</a></li><li><a href="NCP-0010-mcp-binding.html"><span>0010</span>MCP Binding</a></li><li><a href="NCP-0011-events.html"><span>0011</span>Events &amp; Webhooks</a></li><li><a href="NCP-0012-cross-border.html"><span>0012</span>Cross-border Commerce</a></li><li><a href="NCP-0013-signatures.html"><span>0013</span>Signatures &amp; Cryptographic Agility</a></li></ul>
+<h4>Proceso</h4><ul><li><a href="conformance.html">Conformidad</a></li><li><a href="governance.html">Gobernanza abierta</a></li><li><a href="roadmap.html">Stack, hoja de ruta y estado</a></li></ul></nav>
+<main id="top"><span class="pill">NCP-0005</span><h1 style="margin-top:.5rem">Commerce Lifecycle</h1><div class="meta">
+<div><b>Categoría</b>Standards Track</div><div><b>Estado</b>Draft / Experimental</div>
+<div><b>Versión</b>0.1.0</div><div><b>Actualizado</b>2026-12-13</div>
+<div><b>Depende de</b><a href="NCP-0001-core.html">NCP-0001</a>, <a href="NCP-0002-entity-capability.html">NCP-0002</a></div><div><b>Origen</b>Documento fundacional: §13</div></div>
+<p class="notice">Borrador experimental. Las referencias «sección N» y «Anexo X» remiten al documento fundacional y enlazan a la RFC que contiene cada una.</p><h2 id="s-13">13. Ciclo de vida comercial</h2>
+<p>Estados universales propuestos:</p>
+<ul>
+<li><code>CREATED</code></li>
+<li><code>REQUESTED</code></li>
+<li><code>ACCEPTED</code></li>
+<li><code>PENDING</code></li>
+<li><code>COMPLETED</code></li>
+<li><code>REJECTED</code></li>
+<li><code>EXPIRED</code></li>
+<li><code>CANCELLED</code></li>
+<li><code>REQUIRES_ACTION</code></li>
+<li><code>UNDER_REVIEW</code></li>
+<li><code>REVERSED</code></li>
+<li><code>FAILED</code></li>
+</ul>
+<p>No todos los estados aplican a todos los perfiles. Cada perfil debe especificar sus transiciones válidas y sus condiciones.</p>
+<h3 id="s-13-1">13.1 Autoridad por tipo de estado</h3>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Hecho</th>
+<th style="text-align: left;">Autoridad</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Solicitud de reserva</td>
+<td style="text-align: left;">Consumidor o aplicación</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Reserva aceptada/confirmada</td>
+<td style="text-align: left;">Backend del negocio</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Pago autorizado/capturado</td>
+<td style="text-align: left;">PSP</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Pago liquidado</td>
+<td style="text-align: left;">PSP o entidad financiera</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Servicio completado</td>
+<td style="text-align: left;">Negocio</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Reembolso confirmado</td>
+<td style="text-align: left;">PSP</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Disputa</td>
+<td style="text-align: left;">Participantes y proveedor correspondiente</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s-13-2">13.2 Sistemas distribuidos</h3>
+<p>No se debe exigir una transacción ACID distribuida entre sistemas independientes. Las operaciones de larga duración deben contemplar:</p>
+<ul>
+<li>Idempotencia.</li>
+<li>Reintentos.</li>
+<li>Expiraciones.</li>
+<li>Eventos.</li>
+<li>Compensaciones.</li>
+<li>Consulta de estado autoritativo.</li>
+</ul>
+<p>Ejemplo: si una reserva expira después de una autorización de pago, la implementación debe ejecutar la acción compensatoria que soporte el PSP, como anulación o reversión. El protocolo debe representar el resultado real, no asumir que la compensación siempre es inmediata.</p>
+<div class="pager"><span>← <a href="NCP-0004-registry.html">NCP-0004 Registry &amp; Federated Discovery</a></span><span><a href="NCP-0006-trust-identity.html">NCP-0006 Trust &amp; Identity</a> →</span></div>
+<footer>NEXORA — Commerce without borders. Borrador experimental; no es un estándar ratificado. Actualizado 2026-12-13. Generado desde <code>spec/</code>.</footer>
+</main>
+<aside class="toc" aria-label="En esta página"><h4>En esta página</h4><ul><li class="l2"><a href="#s-13">13. Ciclo de vida comercial</a></li><li class="l3"><a href="#s-13-1">13.1 Autoridad por tipo de estado</a></li><li class="l3"><a href="#s-13-2">13.2 Sistemas distribuidos</a></li></ul></aside>
+</div>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

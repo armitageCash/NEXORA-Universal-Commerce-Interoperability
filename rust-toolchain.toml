@@ -1,0 +1,4 @@
+# No se fija `channel` (igual que rdd): un canal pinned obliga a descargar otro toolchain.
+# El mínimo soportado lo declara `rust-version` en Cargo.toml.
+[toolchain]
+components = ["rustfmt", "clippy"]

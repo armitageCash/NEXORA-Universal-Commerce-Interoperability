@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexora.example/schemas/manifest/keyset.schema.json",
+  "title": "NCP Key Set",
+  "description": "Documento de claves públicas de una entidad (Anexo A.8.2).",
+  "type": "object",
+  "required": ["entity_id", "keyset", "keys", "signatures"],
+  "properties": {
+    "entity_id": { "$ref": "../core/common.schema.json#/$defs/entityId" },
+    "keyset": {
+      "type": "object", "required": ["version", "sequence", "updated_at", "expires_at"], "additionalProperties": false,
+      "properties": {
+        "version": { "type": "string" },
+        "sequence": { "type": "integer", "minimum": 1 },
+        "updated_at": { "$ref": "../core/common.schema.json#/$defs/timestamp" },
+        "expires_at": { "$ref": "../core/common.schema.json#/$defs/timestamp" }
+      }
+    },
+    "keys": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["kid", "kty", "alg", "use", "ncp"],
+        "properties": {
+          "kid": { "$ref": "../core/common.schema.json#/$defs/keyId" },
+          "kty": { "enum": ["OKP", "EC", "RSA", "AKP"] },
+          "alg": { "type": "string" },
+          "use": { "const": "sig" },
+          "ncp": {
+            "type": "object", "required": ["purposes", "status"],
+            "properties": {
+              "purposes": { "type": "array", "minItems": 1, "items": { "enum": ["manifest", "operation", "event", "attestation", "keyset"] } },
+              "status": { "enum": ["pending", "active", "retired", "revoked"] },
+              "not_before": { "type": "string", "format": "date-time" },
+              "not_after": { "type": "string", "format": "date-time" },
+              "retired_at": { "type": "string", "format": "date-time" },
+              "revoked_at": { "type": "string", "format": "date-time" },
+              "compromised_since": { "type": "string", "format": "date-time" },
+              "reason": { "enum": ["keyCompromise", "superseded", "cessation", "cryptoDeprecated"] }
+            }
+          }
+        }
+      }
+    },
+    "signatures": { "type": "array", "maxItems": 8, "items": { "$ref": "../signature/signature-entry.schema.json" } }
+  }
+}

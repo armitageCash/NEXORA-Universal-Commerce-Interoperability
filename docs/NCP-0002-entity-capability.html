@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCP-0002 Entity &amp; Capability Model · NEXORA NCP</title>
+<meta name="description" content="Entidades, actores, capacidades, ofertas y perfiles comerciales.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="Navegación"><a class="brand" href="index.html">NEXORA<small>Nexora Commerce Protocol · v0.1.0 draft</small></a>
+<input id="q" type="search" placeholder="Buscar en la especificación…" aria-label="Buscar" autocomplete="off"><ul id="results"></ul>
+<h4>Inicio</h4><ul><li><a href="index.html">Resumen</a></li><li><a href="spec.html">Documento completo</a></li></ul>
+<h4>RFC</h4><ul><li><a href="NCP-0000-overview.html"><span>0000</span>Visión, principios y arquitectura</a></li><li><a href="NCP-0001-core.html"><span>0001</span>Core Protocol</a></li><li><a href="NCP-0002-entity-capability.html" aria-current="page"><span>0002</span>Entity &amp; Capability Model</a></li><li><a href="NCP-0003-manifest.html"><span>0003</span>Manifest Specification</a></li><li><a href="NCP-0004-registry.html"><span>0004</span>Registry &amp; Federated Discovery</a></li><li><a href="NCP-0005-commerce-lifecycle.html"><span>0005</span>Commerce Lifecycle</a></li><li><a href="NCP-0006-trust-identity.html"><span>0006</span>Trust &amp; Identity</a></li><li><a href="NCP-0007-payment-interface.html"><span>0007</span>Payment Interface</a></li><li><a href="NCP-0008-bookable.html"><span>0008</span>Bookable Profile</a></li><li><a href="NCP-0009-payable.html"><span>0009</span>Payable Profile</a></li><li><a href="NCP-0010-mcp-binding.html"><span>0010</span>MCP Binding</a></li><li><a href="NCP-0011-events.html"><span>0011</span>Events &amp; Webhooks</a></li><li><a href="NCP-0012-cross-border.html"><span>0012</span>Cross-border Commerce</a></li><li><a href="NCP-0013-signatures.html"><span>0013</span>Signatures &amp; Cryptographic Agility</a></li></ul>
+<h4>Proceso</h4><ul><li><a href="conformance.html">Conformidad</a></li><li><a href="governance.html">Gobernanza abierta</a></li><li><a href="roadmap.html">Stack, hoja de ruta y estado</a></li></ul></nav>
+<main id="top"><span class="pill">NCP-0002</span><h1 style="margin-top:.5rem">Entity &amp; Capability Model</h1><div class="meta">
+<div><b>Categoría</b>Standards Track</div><div><b>Estado</b>Draft / Experimental</div>
+<div><b>Versión</b>0.1.0</div><div><b>Actualizado</b>2026-12-13</div>
+<div><b>Depende de</b><a href="NCP-0001-core.html">NCP-0001</a></div><div><b>Origen</b>Documento fundacional: §6, §9</div></div>
+<p class="notice">Borrador experimental. Las referencias «sección N» y «Anexo X» remiten al documento fundacional y enlazan a la RFC que contiene cada una.</p><h2 id="s-6">6. Modelo de participantes y conceptos</h2>
+<h3 id="s-6-1">6.1 Entidad (<code>Entity</code>)</h3>
+<p>Participante económico que publica una identidad y capacidades. Puede representar una empresa, organización o individuo que ofrece bienes o servicios.</p>
+<p>Campos conceptuales:</p>
+<ul>
+<li><code>id</code>: identificador global estable.</li>
+<li><code>type</code>: <code>business</code>, <code>individual</code> u <code>organization</code>.</li>
+<li><code>name</code>: nombre público.</li>
+<li><code>jurisdiction</code>: jurisdicción principal.</li>
+<li><code>status</code>: estado de publicación.</li>
+<li><code>locations</code>: ubicaciones asociadas.</li>
+<li><code>profiles</code>: perfiles comerciales soportados.</li>
+<li><code>capabilities</code>: operaciones anunciadas.</li>
+<li><code>offerings</code>: bienes, servicios o recursos publicados.</li>
+<li><code>trust</code>: información de verificación.</li>
+<li><code>manifest_uri</code>: ubicación del manifiesto.</li>
+</ul>
+<h3 id="s-6-2">6.2 Actor (<code>Actor</code>)</h3>
+<p>Persona, organización o agente autorizado para actuar en nombre propio o de una entidad. La identidad de la entidad no implica que cualquier actor pueda operar sobre ella.</p>
+<h3 id="s-6-3">6.3 Capacidad (<code>Capability</code>)</h3>
+<p>Operación que una entidad declara y puede atender.</p>
+<p>Campos conceptuales:</p>
+<ul>
+<li><code>id</code></li>
+<li><code>version</code></li>
+<li><code>operation</code></li>
+<li><code>input_schema</code></li>
+<li><code>output_schema</code></li>
+<li><code>endpoint</code></li>
+<li><code>authorization</code></li>
+<li><code>execution_authority</code></li>
+</ul>
+<p>La autoridad de ejecución de una capacidad comercial debe permanecer en la entidad que controla el recurso. Una entidad no debe anunciar operaciones que no puede ejecutar.</p>
+<h3 id="s-6-4">6.4 Oferta (<code>Offering</code>)</h3>
+<p>Bien, servicio, recurso, producto, tarifa o prestación que una entidad pone a disposición.</p>
+<p>Campos conceptuales:</p>
+<ul>
+<li><code>id</code></li>
+<li><code>name</code></li>
+<li><code>type</code></li>
+<li><code>description</code></li>
+<li><code>resource_ids</code></li>
+<li><code>price</code></li>
+<li><code>availability</code></li>
+</ul>
+<h3 id="s-6-5">6.5 Otros conceptos</h3>
+<ul>
+<li><strong>Resource:</strong> recurso cuya disponibilidad o uso se administra.</li>
+<li><strong>Manifest:</strong> declaración pública de identidad y capacidades.</li>
+<li><strong>Registry:</strong> operador que indexa y resuelve entidades.</li>
+<li><strong>Gateway:</strong> intermediario opcional de descubrimiento o enrutamiento.</li>
+<li><strong>Quote:</strong> cotización con precio y condiciones.</li>
+<li><strong>Reservation:</strong> solicitud o compromiso de reserva.</li>
+<li><strong>Order:</strong> obligación comercial solicitada.</li>
+<li><strong>Payment Intent:</strong> intención de pago asociada a una operación.</li>
+<li><strong>Fulfillment:</strong> cumplimiento o entrega de una obligación.</li>
+<li><strong>Provider:</strong> proveedor externo, por ejemplo un PSP.</li>
+<li><strong>Consumer:</strong> persona o sistema que descubre y solicita una capacidad.</li>
+</ul>
+<h2 id="s-9">9. Perfiles comerciales</h2>
+<p>Los perfiles son conjuntos extensibles de capacidades y semánticas especializadas. No son categorías excluyentes.</p>
+<h3 id="s-9-1">9.1 Perfiles iniciales</h3>
+<p><strong>BOOKABLE</strong></p>
+<p>Para recursos o servicios que requieren consultar disponibilidad y gestionar reservas:</p>
+<ul>
+<li>Alojamiento.</li>
+<li>Movilidad.</li>
+<li>Alquiler de vehículos.</li>
+<li>Visitas inmobiliarias.</li>
+<li>Citas profesionales.</li>
+<li>Citas médicas.</li>
+<li>Eventos.</li>
+<li>Alquiler de equipos.</li>
+</ul>
+<p><strong>PAYABLE</strong></p>
+<p>Para bienes, servicios u obligaciones que pueden cotizarse, ordenarse o pagarse:</p>
+<ul>
+<li>Retail.</li>
+<li>Restaurantes y delivery.</li>
+<li>Servicios públicos.</li>
+<li>Suscripciones.</li>
+<li>Educación.</li>
+<li>Telecomunicaciones.</li>
+<li>Facturas.</li>
+<li>Servicios profesionales.</li>
+</ul>
+<p>Ambos perfiles comparten el núcleo de entidades, actores, capacidades, autorización, operaciones, eventos y pagos.</p>
+<h3 id="s-9-2">9.2 Perfiles extensibles</h3>
+<ul>
+<li><strong>TRADEABLE:</strong> bienes físicos o digitales, maquinaria, vehículos, activos comerciales y licencias.</li>
+<li><strong>DELIVERABLE:</strong> transporte, logística, distribución, delivery y servicios en sitio.</li>
+<li><strong>CONTRACTABLE:</strong> acuerdos profesionales, alquileres, servicios empresariales y contratos comerciales.</li>
+</ul>
+<p>Los perfiles futuros deben reutilizar el core y declarar claramente sus extensiones.</p>
+<div class="pager"><span>← <a href="NCP-0001-core.html">NCP-0001 Core Protocol</a></span><span><a href="NCP-0003-manifest.html">NCP-0003 Manifest Specification</a> →</span></div>
+<footer>NEXORA — Commerce without borders. Borrador experimental; no es un estándar ratificado. Actualizado 2026-12-13. Generado desde <code>spec/</code>.</footer>
+</main>
+<aside class="toc" aria-label="En esta página"><h4>En esta página</h4><ul><li class="l2"><a href="#s-6">6. Modelo de participantes y conceptos</a></li><li class="l3"><a href="#s-6-1">6.1 Entidad (Entity)</a></li><li class="l3"><a href="#s-6-2">6.2 Actor (Actor)</a></li><li class="l3"><a href="#s-6-3">6.3 Capacidad (Capability)</a></li><li class="l3"><a href="#s-6-4">6.4 Oferta (Offering)</a></li><li class="l3"><a href="#s-6-5">6.5 Otros conceptos</a></li><li class="l2"><a href="#s-9">9. Perfiles comerciales</a></li><li class="l3"><a href="#s-9-1">9.1 Perfiles iniciales</a></li><li class="l3"><a href="#s-9-2">9.2 Perfiles extensibles</a></li></ul></aside>
+</div>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

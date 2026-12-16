@@ -1,0 +1,21 @@
+[package]
+name = "registry-api"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "NEXORA Registry (NCP-0004) — backend con rdd y PostgreSQL (Supabase)"
+publish = false
+
+[dependencies]
+# Framework rdd (crates.io: `rdd-framework`; el alias `rdd` mantiene válidas las rutas ::rdd::... de las macros, RA-013).
+# Sin versión exacta a propósito: se fija en Cargo.lock al primer `cargo build` (RDD-SPEC §0, regla 4).
+# Los nombres de feature (`axum`, `postgres`) siguen RDD-SPEC §4.1/§12.6; confírmelos con `rdd new --database postgres`.
+rdd = { package = "rdd-framework", version = "0", default-features = false, features = ["axum", "postgres"] }
+
+ncp-core   = { workspace = true }
+ncp-verify = { workspace = true }
+sha2 = "0.10"
+
+[lints]
+workspace = true

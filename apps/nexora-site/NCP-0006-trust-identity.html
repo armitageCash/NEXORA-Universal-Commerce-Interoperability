@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCP-0006 Trust &amp; Identity · NEXORA NCP</title>
+<meta name="description" content="Niveles de confianza T0–T4, trust profile, autorización y modelo de amenazas.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="Navegación"><a class="brand" href="index.html">NEXORA<small>Nexora Commerce Protocol · v0.1.0 draft</small></a>
+<input id="q" type="search" placeholder="Buscar en la especificación…" aria-label="Buscar" autocomplete="off"><ul id="results"></ul>
+<h4>Inicio</h4><ul><li><a href="index.html">Resumen</a></li><li><a href="spec.html">Documento completo</a></li></ul>
+<h4>RFC</h4><ul><li><a href="NCP-0000-overview.html"><span>0000</span>Visión, principios y arquitectura</a></li><li><a href="NCP-0001-core.html"><span>0001</span>Core Protocol</a></li><li><a href="NCP-0002-entity-capability.html"><span>0002</span>Entity &amp; Capability Model</a></li><li><a href="NCP-0003-manifest.html"><span>0003</span>Manifest Specification</a></li><li><a href="NCP-0004-registry.html"><span>0004</span>Registry &amp; Federated Discovery</a></li><li><a href="NCP-0005-commerce-lifecycle.html"><span>0005</span>Commerce Lifecycle</a></li><li><a href="NCP-0006-trust-identity.html" aria-current="page"><span>0006</span>Trust &amp; Identity</a></li><li><a href="NCP-0007-payment-interface.html"><span>0007</span>Payment Interface</a></li><li><a href="NCP-0008-bookable.html"><span>0008</span>Bookable Profile</a></li><li><a href="NCP-0009-payable.html"><span>0009</span>Payable Profile</a></li><li><a href="NCP-0010-mcp-binding.html"><span>0010</span>MCP Binding</a></li><li><a href="NCP-0011-events.html"><span>0011</span>Events &amp; Webhooks</a></li><li><a href="NCP-0012-cross-border.html"><span>0012</span>Cross-border Commerce</a></li><li><a href="NCP-0013-signatures.html"><span>0013</span>Signatures &amp; Cryptographic Agility</a></li></ul>
+<h4>Proceso</h4><ul><li><a href="conformance.html">Conformidad</a></li><li><a href="governance.html">Gobernanza abierta</a></li><li><a href="roadmap.html">Stack, hoja de ruta y estado</a></li></ul></nav>
+<main id="top"><span class="pill">NCP-0006</span><h1 style="margin-top:.5rem">Trust &amp; Identity</h1><div class="meta">
+<div><b>Categoría</b>Standards Track</div><div><b>Estado</b>Draft / Experimental</div>
+<div><b>Versión</b>0.1.0</div><div><b>Actualizado</b>2026-12-13</div>
+<div><b>Depende de</b><a href="NCP-0001-core.html">NCP-0001</a>, <a href="NCP-0013-signatures.html">NCP-0013</a></div><div><b>Origen</b>Documento fundacional: §14, §22</div></div>
+<p class="notice">Borrador experimental. Las referencias «sección N» y «Anexo X» remiten al documento fundacional y enlazan a la RFC que contiene cada una.</p><h2 id="s-14">14. Trust &amp; Identity</h2>
+<p>La confianza debe separar verificación de identidad, autorización y reputación.</p>
+<h3 id="s-14-1">14.1 Niveles propuestos</h3>
+<table style="width:97%;">
+<colgroup>
+<col style="width: 48%" />
+<col style="width: 48%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Nivel</th>
+<th style="text-align: left;">Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">T0 — Unverified</td>
+<td style="text-align: left;">Publicación sin verificación</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">T1 — Domain Verified</td>
+<td style="text-align: left;">Control del dominio o endpoint</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">T2 — Identity Verified</td>
+<td style="text-align: left;">Titular verificado</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">T3 — Business Verified</td>
+<td style="text-align: left;">Identidad empresarial o acreditaciones verificadas</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">T4 — Enhanced Assurance</td>
+<td style="text-align: left;">Controles adicionales por industria o jurisdicción</td>
+</tr>
+</tbody>
+</table>
+<p>Estos niveles son una propuesta conceptual y necesitan criterios verificables antes de convertirse en requisitos normativos.</p>
+<p>Cada nivel se asocia a un perfil mínimo de firma (<a href="NCP-0013-signatures.html#a-7">Anexo A.7</a>). Como orientación, T0–T1 admiten un perfil clásico, T2–T3 apuntan a un perfil híbrido y T4 a un perfil de alta garantía. Esta asignación es una propuesta; su exigibilidad se gradúa según la transición de <a href="NCP-0013-signatures.html#a-14">A.14</a>.</p>
+<h3 id="s-14-2">14.2 Trust Profile</h3>
+<p>Puede incluir:</p>
+<ul>
+<li>Estado de verificación.</li>
+<li>Emisor de la verificación.</li>
+<li>Tipo de evidencia.</li>
+<li>Fecha de emisión.</li>
+<li>Fecha de expiración.</li>
+<li>Estado de revocación.</li>
+<li>Alcance de la verificación.</li>
+<li>Perfil de firma soportado y claves vinculadas (<a href="NCP-0013-signatures.html#a-7">Anexo A.7</a> y <a href="NCP-0013-signatures.html#a-8">A.8</a>).</li>
+</ul>
+<p>No debe exponer información sensible que no sea necesaria para comprobar la afirmación.</p>
+<h3 id="s-14-3">14.3 Autorización</h3>
+<p>La autorización debe considerar:</p>
+<ul>
+<li>Actor.</li>
+<li>Entidad.</li>
+<li>Capacidad.</li>
+<li>Alcance.</li>
+<li>Vigencia.</li>
+<li>Consentimiento.</li>
+<li>Límites de operación.</li>
+<li>Contexto de riesgo.</li>
+</ul>
+<p>Una entidad verificada no implica que cualquier actor pueda operar en su nombre.</p>
+<h2 id="s-22">22. Seguridad y amenazas</h2>
+<p>Amenazas iniciales y controles:</p>
+<table style="width:97%;">
+<colgroup>
+<col style="width: 48%" />
+<col style="width: 48%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Amenaza</th>
+<th style="text-align: left;">Control propuesto</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Negocios falsos</td>
+<td style="text-align: left;">Niveles de verificación y evidencias</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Manifiesto manipulado</td>
+<td style="text-align: left;">Firmas, procedencia y validación</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Endpoint malicioso</td>
+<td style="text-align: left;">Validación de destino y protección SSRF</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Solicitudes duplicadas</td>
+<td style="text-align: left;">Idempotencia</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Pagos falsificados</td>
+<td style="text-align: left;">Verificación con PSP</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Agentes con permisos excesivos</td>
+<td style="text-align: left;">Scopes, consentimiento y límites</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Abuso de APIs</td>
+<td style="text-align: left;">Rate limits y controles de abuso</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Eventos falsos</td>
+<td style="text-align: left;">Firmas y autenticación de webhooks</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Datos sensibles expuestos</td>
+<td style="text-align: left;">Minimización y separación de datos privados Perfiles híbridos o PQC, anclas con SLH-DSA y renovación de evidencia Política firmada, allowlist del verificador y estado PQC sticky Secuencia monótona y expiración Prohibidas; key set firmado</td>
+</tr>
+</tbody>
+</table>
+<p>El modelo de amenaza cuántico para firmas y los controles contra downgrade se detallan en el <a href="NCP-0013-signatures.html#a-3">Anexo A.3</a> y <a href="NCP-0013-signatures.html#a-11">A.11</a>.</p>
+<p>Los gateways que consulten endpoints externos deben implementar defensas contra SSRF. No deben permitir que un manifiesto fuerce solicitudes a localhost, redes privadas, metadata endpoints o servicios internos. La política de resolución DNS, redirecciones y rangos IP debe formar parte del diseño de seguridad.</p>
+<div class="pager"><span>← <a href="NCP-0005-commerce-lifecycle.html">NCP-0005 Commerce Lifecycle</a></span><span><a href="NCP-0007-payment-interface.html">NCP-0007 Payment Interface</a> →</span></div>
+<footer>NEXORA — Commerce without borders. Borrador experimental; no es un estándar ratificado. Actualizado 2026-12-13. Generado desde <code>spec/</code>.</footer>
+</main>
+<aside class="toc" aria-label="En esta página"><h4>En esta página</h4><ul><li class="l2"><a href="#s-14">14. Trust &amp;amp; Identity</a></li><li class="l3"><a href="#s-14-1">14.1 Niveles propuestos</a></li><li class="l3"><a href="#s-14-2">14.2 Trust Profile</a></li><li class="l3"><a href="#s-14-3">14.3 Autorización</a></li><li class="l2"><a href="#s-22">22. Seguridad y amenazas</a></li></ul></aside>
+</div>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

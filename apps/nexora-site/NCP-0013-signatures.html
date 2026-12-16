@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCP-0013 Signatures &amp; Cryptographic Agility · NEXORA NCP</title>
+<meta name="description" content="Emisión y verificación de firmas sobre JSON/YAML con algoritmos clásicos, post-cuánticos e híbridos.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="Navegación"><a class="brand" href="index.html">NEXORA<small>Nexora Commerce Protocol · v0.1.0 draft</small></a>
+<input id="q" type="search" placeholder="Buscar en la especificación…" aria-label="Buscar" autocomplete="off"><ul id="results"></ul>
+<h4>Inicio</h4><ul><li><a href="index.html">Resumen</a></li><li><a href="spec.html">Documento completo</a></li></ul>
+<h4>RFC</h4><ul><li><a href="NCP-0000-overview.html"><span>0000</span>Visión, principios y arquitectura</a></li><li><a href="NCP-0001-core.html"><span>0001</span>Core Protocol</a></li><li><a href="NCP-0002-entity-capability.html"><span>0002</span>Entity &amp; Capability Model</a></li><li><a href="NCP-0003-manifest.html"><span>0003</span>Manifest Specification</a></li><li><a href="NCP-0004-registry.html"><span>0004</span>Registry &amp; Federated Discovery</a></li><li><a href="NCP-0005-commerce-lifecycle.html"><span>0005</span>Commerce Lifecycle</a></li><li><a href="NCP-0006-trust-identity.html"><span>0006</span>Trust &amp; Identity</a></li><li><a href="NCP-0007-payment-interface.html"><span>0007</span>Payment Interface</a></li><li><a href="NCP-0008-bookable.html"><span>0008</span>Bookable Profile</a></li><li><a href="NCP-0009-payable.html"><span>0009</span>Payable Profile</a></li><li><a href="NCP-0010-mcp-binding.html"><span>0010</span>MCP Binding</a></li><li><a href="NCP-0011-events.html"><span>0011</span>Events &amp; Webhooks</a></li><li><a href="NCP-0012-cross-border.html"><span>0012</span>Cross-border Commerce</a></li><li><a href="NCP-0013-signatures.html" aria-current="page"><span>0013</span>Signatures &amp; Cryptographic Agility</a></li></ul>
+<h4>Proceso</h4><ul><li><a href="conformance.html">Conformidad</a></li><li><a href="governance.html">Gobernanza abierta</a></li><li><a href="roadmap.html">Stack, hoja de ruta y estado</a></li></ul></nav>
+<main id="top"><span class="pill">NCP-0013</span><h1 style="margin-top:.5rem">Signatures &amp; Cryptographic Agility</h1><div class="meta">
+<div><b>Categoría</b>Standards Track</div><div><b>Estado</b>Draft / Experimental</div>
+<div><b>Versión</b>0.1.0</div><div><b>Actualizado</b>2026-12-13</div>
+<div><b>Depende de</b><a href="NCP-0003-manifest.html">NCP-0003</a>, <a href="NCP-0006-trust-identity.html">NCP-0006</a></div><div><b>Origen</b>Documento fundacional: Anexo A</div></div>
+<p class="notice">Borrador experimental. Las referencias «sección N» y «Anexo X» remiten al documento fundacional y enlazan a la RFC que contiene cada una.</p><h2 id="annex-a">Anexo A — Firmas digitales y agilidad criptográfica (NCP-0013)</h2>
+<p><strong>Estado:</strong> Draft / Experimental. Este anexo es el contenido inicial de la RFC <code>NCP-0013 Signatures &amp; Cryptographic Agility</code>. Las palabras MUST, SHOULD y MAY se usan en el sentido de RFC 2119 / RFC 8174; en este borrador se escriben en mayúsculas solo en las reglas que se pretenden normativas.</p>
+<h3 id="a-1">A.1 Alcance y objetivos</h3>
+<p>Este anexo define cómo se <strong>emiten</strong> y <strong>verifican</strong> firmas digitales sobre objetos NCP representados en JSON (canónico) o YAML (autoría), con soporte para algoritmos <strong>pre-cuánticos</strong> (clásicos), <strong>post-cuánticos</strong> (PQC) e <strong>híbridos</strong>.</p>
+<p>Objetivos:</p>
+<ol type="1">
+<li>Una sola forma de firmar y verificar para todos los artefactos NCP (manifiestos, key sets, solicitudes de operación, eventos, atestaciones de registro).</li>
+<li><strong>Agilidad criptográfica:</strong> cambiar de algoritmo sin cambiar el protocolo ni los esquemas.</li>
+<li>Migración gradual a PQC sin exigir un “día D”: manifiestos firmados con clásico, híbrido o solo PQC, según el nivel de confianza.</li>
+<li>Resistencia a <strong>downgrade</strong> y a <strong>stripping</strong> de firmas.</li>
+<li>Reutilizar estándares existentes (JWS, JWK, JCS, FIPS 204/205) en lugar de inventar formatos.</li>
+</ol>
+<p>Fuera de alcance: cifrado y acuerdo de claves (ML-KEM y TLS híbrido), que se recomiendan para el transporte pero no se especifican aquí; formato de credenciales verificables (delegado a W3C VC 2.0, ver <a href="#a-13">A.13</a>); firma de pagos (autoridad del PSP).</p>
+<h3 id="a-2">A.2 Principios de diseño</h3>
+<ol type="1">
+<li><strong>Se firma el objeto, no su serialización.</strong> La firma cubre la forma canónica del objeto JSON (RFC 8785, JCS). Los bytes de un archivo YAML nunca se firman.</li>
+<li><strong>Envelope estándar.</strong> Cada firma es un objeto JWS (RFC 7515) con payload separado (<em>detached</em>). No se define un formato propio de firma.</li>
+<li><strong>Algoritmo por identificador, nunca por inferencia.</strong> El verificador decide qué algoritmos acepta mediante una <em>allowlist</em> propia; el objeto firmado no puede ampliar esa lista.</li>
+<li><strong>La política de firma está dentro del contenido firmado</strong> y además se fija fuera de banda (estado <em>sticky</em> del verificador, ver <a href="#a-11">A.11</a>).</li>
+<li><strong>Sin oráculo de firma.</strong> La emisión de firmas es local al titular de la clave. NCP <strong>no</strong> define una capacidad de red del tipo <code>signature.sign</code>, porque expondría un oráculo de firma y desplazaría la autoridad de la entidad.</li>
+<li><strong>Claves públicas fuera del objeto.</strong> Las claves se publican en un <em>NCP Key Set</em> firmado; no se aceptan claves embebidas en la cabecera de la firma.</li>
+<li><strong>Diversidad de supuestos matemáticos</strong> para anclas de confianza de larga vida (retículas + hash-based).</li>
+</ol>
+<h3 id="a-3">A.3 Qué cambia con la amenaza cuántica</h3>
+<p>Las firmas no son confidenciales, por lo que el escenario “capturar hoy, descifrar después” <strong>no</strong> aplica a ellas. El riesgo es otro: un computador cuántico criptográficamente relevante (CRQC) podría derivar la clave privada a partir de una clave pública Ed25519, ECDSA o RSA y <strong>falsificar firmas nuevas</strong> para cualquier clave que siga siendo de confianza en ese momento.</p>
+<p>Consecuencias de diseño:</p>
+<ul>
+<li>La prioridad de migrar a PQC la determina <strong>cuánto tiempo permanece confiable la clave</strong>, no la sensibilidad del dato. Anclas de confianza, claves de registros, emisores de credenciales y claves de manifiesto de larga vida son prioritarias. Firmas de webhooks con validez de minutos son menos urgentes, aunque su clave siga siendo la misma.</li>
+<li>Un manifiesto firmado con PQC es tan fuerte como la <strong>cadena que vincula la clave con la entidad</strong>. Si el key set se obtiene solo por TLS/WebPKI clásico (nivel T1), un atacante cuántico podría sustituirlo. Por eso, los niveles T2 o superiores deben vincular el key set mediante evidencia firmada con PQC (<a href="#a-8">A.8</a>, <a href="#a-12">A.12</a>).</li>
+<li>Mientras existan verificadores que solo entienden algoritmos clásicos, la defensa contra un atacante que falsifica firmas clásicas depende de la firma PQC y del estado <em>sticky</em> (<a href="#a-11">A.11</a>). Una entidad que nunca publicó una firma PQC no puede defenderse retroactivamente.</li>
+<li>Las funciones hash y MAC simétricos con ≥ 256 bits de salida/clave siguen siendo adecuados frente a Grover; no requieren migración inmediata.</li>
+</ul>
+<h3 id="a-4">A.4 Canonicalización y perfil YAML</h3>
+<h4 id="a-4-1">A.4.1 JSON</h4>
+<ol type="1">
+<li>La forma canónica es <strong>JCS (RFC 8785)</strong>.</li>
+<li>Los objetos firmados MUST cumplir el perfil <strong>I-JSON (RFC 7493)</strong>:
+<ul>
+<li>UTF-8 válido; sin surrogates sueltos.</li>
+<li>Sin nombres de miembro duplicados: el parser MUST rechazar el documento.</li>
+<li>Enteros en el rango ±(2^53 − 1). Los importes monetarios ya son cadenas decimales (<a href="NCP-0007-payment-interface.html#s-15-1">sección 15.1</a>); los esquemas normativos SHOULD evitar números de coma flotante en datos firmados.</li>
+<li>Marcas de tiempo en RFC 3339, UTC, con sufijo <code>Z</code>.</li>
+</ul></li>
+<li><strong>No se aplica normalización Unicode.</strong> El firmante firma las cadenas tal como están y el verificador no las normaliza.</li>
+<li>El payload firmado es <code>JCS(objeto − signatures)</code>, donde se elimina únicamente el miembro de nivel superior <code>signatures</code>.</li>
+</ol>
+<h4 id="a-4-2">A.4.2 YAML (perfil <code>NCP-YAML-1</code>)</h4>
+<p>YAML es solo formato de autoría. El flujo es <code>YAML → (perfil NCP-YAML-1) → JSON → JCS → firma</code>. Un archivo YAML puede contener el arreglo <code>signatures</code>, pero su verificación se hace sobre el JSON obtenido con este perfil.</p>
+<p>El perfil <code>NCP-YAML-1</code> exige:</p>
+<ul>
+<li><strong>YAML 1.2</strong> con esquema <em>core/JSON-compatible</em>. Un parser YAML 1.1 MUST NOT usarse (por ejemplo, la carga segura por defecto de PyYAML es 1.1 y convierte <code>no</code>/<code>yes</code>/<code>on</code> en booleanos).</li>
+<li>Un solo documento por archivo.</li>
+<li>Claves de mapeo exclusivamente cadenas; claves duplicadas prohibidas.</li>
+<li><strong>Prohibidos:</strong> anchors, aliases, merge keys (<code>&lt;&lt;</code>), tags personalizados o explícitos fuera del esquema core, <code>!!binary</code>, <code>!!timestamp</code>, <code>!!set</code>, <code>!!omap</code>, valores <code>.inf</code> / <code>.nan</code>, enteros octales o hexadecimales.</li>
+<li>Los valores ambiguos (fechas, versiones como <code>1.10</code>, códigos de país como <code>NO</code>) SHOULD escribirse entre comillas; tras la conversión, el resultado MUST ser un árbol JSON válido según <a href="#a-4-1">A.4.1</a>.</li>
+<li>Un verificador que reciba YAML MUST convertirlo con este perfil y fallar con <code>NCP_CANON_ERROR</code> ante cualquier construcción prohibida.</li>
+</ul>
+<p>Los endpoints <code>.well-known</code> y las APIs de intercambio publican <strong>solo JSON</strong>.</p>
+<h3 id="a-5">A.5 Formato de firma</h3>
+<p>Cada elemento de <code>signatures[]</code> es un objeto JWS en <em>JSON Serialization</em> con payload separado:</p>
+<pre class="json"><code>{
+  &quot;protected&quot;: &quot;&lt;base64url(cabecera protegida)&gt;&quot;,
+  &quot;signature&quot;: &quot;&lt;base64url(firma)&gt;&quot;
+}</code></pre>
+<p>Reglas:</p>
+<ul>
+<li>El miembro no protegido <code>header</code> MUST NOT aparecer.</li>
+<li><code>payload</code> no se incluye: es <code>JCS(objeto − signatures)</code> (<a href="#a-4-1">A.4.1</a>).</li>
+<li>La entrada de firma (<em>signing input</em>) es <code>ASCII(BASE64URL(protected)) || '.' || BASE64URL(payload)</code>, conforme a RFC 7515.</li>
+<li><code>signatures</code> admite como máximo <strong>8 entradas</strong>; <code>protected</code> ≤ 4 KiB; <code>signature</code> ≤ 128 KiB (en base64url).</li>
+<li>El orden de las entradas no es significativo.</li>
+</ul>
+<p>Cabecera protegida (ejemplo decodificado):</p>
+<pre class="json"><code>{
+  &quot;alg&quot;: &quot;ML-DSA-65&quot;,
+  &quot;kid&quot;: &quot;ncp:key:sha256:Zs1q0v7e...&quot;,
+  &quot;typ&quot;: &quot;ncp-manifest+jws&quot;,
+  &quot;iat&quot;: 1797163200,
+  &quot;ncp.sigset&quot;: [&quot;Ed25519&quot;, &quot;ML-DSA-65&quot;],
+  &quot;crit&quot;: [&quot;ncp.sigset&quot;]
+}</code></pre>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Campo</th>
+<th>Requisito</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>alg</code></td>
+<td>MUST</td>
+<td>Identificador JOSE del algoritmo (<a href="#a-6">A.6</a>).</td>
+</tr>
+<tr class="even">
+<td><code>kid</code></td>
+<td>MUST</td>
+<td>Identificador de clave NCP (<a href="#a-8">A.8</a>).</td>
+</tr>
+<tr class="odd">
+<td><code>typ</code></td>
+<td>MUST</td>
+<td>Separación de dominio. Valores: <code>ncp-manifest+jws</code>, <code>ncp-keyset+jws</code>, <code>ncp-operation+jws</code>, <code>ncp-event+jws</code>, <code>ncp-attestation+jws</code>. El verificador MUST rechazar una firma cuyo <code>typ</code> no corresponda al artefacto verificado.</td>
+</tr>
+<tr class="even">
+<td><code>iat</code></td>
+<td>MUST</td>
+<td>Momento de emisión (NumericDate). Es una afirmación del firmante; el tiempo confiable proviene de la atestación del registro (<a href="#a-12">A.12</a>).</td>
+</tr>
+<tr class="odd">
+<td><code>exp</code></td>
+<td>MAY</td>
+<td>Vencimiento de la firma.</td>
+</tr>
+<tr class="even">
+<td><code>ncp.sigset</code></td>
+<td>MUST si el perfil exige más de una firma</td>
+<td>Lista de algoritmos del conjunto de firmas. Declarado en <code>crit</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>crit</code></td>
+<td>MUST si hay parámetros críticos</td>
+<td>Los verificadores NCP MUST entender todo parámetro listado.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Parámetros prohibidos</strong> en la cabecera: <code>jwk</code>, <code>jku</code>, <code>x5u</code>, <code>x5c</code>, <code>x5t</code>, <code>zip</code> y <code>b64</code> (RFC 7797). Impiden que una firma traiga su propia clave o fuerce al verificador a hacer solicitudes salientes (SSRF, <a href="NCP-0006-trust-identity.html#s-22">sección 22</a>).</p>
+<p><strong>Variante de dominio:</strong> ML-DSA se usa en modo <em>puro</em> (no HashML-DSA) con contexto vacío; la separación de dominio la aporta <code>typ</code>, que forma parte del <em>signing input</em>.</p>
+<p>Esquema JSON mínimo de una entrada y de la política (ilustrativo; los normativos irán en <code>schemas/signature/</code>):</p>
+<pre class="json"><code>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;NCP Signature Entry&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [&quot;protected&quot;, &quot;signature&quot;],
+  &quot;additionalProperties&quot;: false,
+  &quot;properties&quot;: {
+    &quot;protected&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;pattern&quot;: &quot;^[A-Za-z0-9_-]+$&quot;, &quot;maxLength&quot;: 4096 },
+    &quot;signature&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;pattern&quot;: &quot;^[A-Za-z0-9_-]+$&quot;, &quot;maxLength&quot;: 131072 }
+  }
+}</code></pre>
+<pre class="json"><code>{
+  &quot;$schema&quot;: &quot;https://json-schema.org/draft/2020-12/schema&quot;,
+  &quot;title&quot;: &quot;NCP Signature Policy&quot;,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [&quot;profile&quot;, &quot;mode&quot;, &quot;required_algs&quot;, &quot;keyset_uri&quot;],
+  &quot;additionalProperties&quot;: false,
+  &quot;properties&quot;: {
+    &quot;profile&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;pattern&quot;: &quot;^SIG-[A-Z][0-9]$&quot; },
+    &quot;mode&quot;: { &quot;enum&quot;: [&quot;all&quot;, &quot;threshold&quot;] },
+    &quot;required_algs&quot;: { &quot;type&quot;: &quot;array&quot;, &quot;items&quot;: { &quot;type&quot;: &quot;string&quot; }, &quot;minItems&quot;: 1, &quot;maxItems&quot;: 8 },
+    &quot;min_pq&quot;: { &quot;type&quot;: &quot;integer&quot;, &quot;minimum&quot;: 0, &quot;maximum&quot;: 8 },
+    &quot;keyset_uri&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;format&quot;: &quot;uri&quot;, &quot;pattern&quot;: &quot;^https://&quot; },
+    &quot;effective_from&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;format&quot;: &quot;date-time&quot; }
+  }
+}</code></pre>
+<h3 id="a-6">A.6 Registro de algoritmos</h3>
+<p>Tamaños en bytes (clave pública / firma). Los niveles de seguridad NIST son referenciales.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><code>alg</code> (JOSE)</th>
+<th>Familia</th>
+<th>Estándar</th>
+<th>Seguridad</th>
+<th>Clave pública</th>
+<th>Firma</th>
+<th>Estado en NCP</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Ed25519</code></td>
+<td>Curva elíptica</td>
+<td>RFC 8032, FIPS 186-5</td>
+<td>~128 bit clásico; <strong>no PQ</strong></td>
+<td>32</td>
+<td>64</td>
+<td>Verificar: <strong>REQUIRED</strong>. Firmar: RECOMMENDED como pata clásica</td>
+</tr>
+<tr class="even">
+<td><code>ES256</code></td>
+<td>ECDSA P-256</td>
+<td>FIPS 186-5, RFC 7518</td>
+<td><strong>no PQ</strong></td>
+<td>64</td>
+<td>64</td>
+<td>SHOULD verificar (soporte común en KMS/HSM). Codificación fija <code>r‖s</code>, nunca DER</td>
+</tr>
+<tr class="odd">
+<td><code>ES384</code></td>
+<td>ECDSA P-384</td>
+<td>FIPS 186-5, RFC 7518</td>
+<td><strong>no PQ</strong></td>
+<td>96</td>
+<td>96</td>
+<td>OPTIONAL</td>
+</tr>
+<tr class="even">
+<td><code>Ed448</code></td>
+<td>Curva elíptica</td>
+<td>RFC 8032</td>
+<td><strong>no PQ</strong></td>
+<td>57</td>
+<td>114</td>
+<td>OPTIONAL</td>
+</tr>
+<tr class="odd">
+<td><code>PS256</code></td>
+<td>RSASSA-PSS (≥ 3072 bit)</td>
+<td>RFC 7518</td>
+<td><strong>no PQ</strong></td>
+<td>n/a</td>
+<td>n/a</td>
+<td>OPTIONAL, solo compatibilidad</td>
+</tr>
+<tr class="even">
+<td><code>RS256</code></td>
+<td>RSASSA-PKCS1-v1_5</td>
+<td>RFC 7518</td>
+<td><strong>no PQ</strong></td>
+<td>n/a</td>
+<td>n/a</td>
+<td>DEPRECATED: solo verificar en legado</td>
+</tr>
+<tr class="odd">
+<td><code>ML-DSA-44</code></td>
+<td>Retículas (módulo)</td>
+<td>FIPS 204, RFC 9964</td>
+<td>NIST cat. 2</td>
+<td>1 312</td>
+<td>2 420</td>
+<td>OPTIONAL</td>
+</tr>
+<tr class="even">
+<td><code>ML-DSA-65</code></td>
+<td>Retículas (módulo)</td>
+<td>FIPS 204, RFC 9964</td>
+<td>NIST cat. 3</td>
+<td>1 952</td>
+<td>3 309</td>
+<td>Verificar: <strong>REQUIRED</strong>. Firmar: <strong>RECOMMENDED</strong> (PQC por defecto)</td>
+</tr>
+<tr class="odd">
+<td><code>ML-DSA-87</code></td>
+<td>Retículas (módulo)</td>
+<td>FIPS 204, RFC 9964</td>
+<td>NIST cat. 5</td>
+<td>2 592</td>
+<td>4 627</td>
+<td>SHOULD verificar; RECOMMENDED para T4 y anclas</td>
+</tr>
+<tr class="even">
+<td><code>SLH-DSA-SHA2-128s</code> / <code>192s</code> / <code>256s</code></td>
+<td>Basada en hash (sin estado)</td>
+<td>FIPS 205</td>
+<td>cat. 1 / 3 / 5</td>
+<td>32 / 48 / 64</td>
+<td>7 856 / 16 224 / 29 792</td>
+<td>OPTIONAL; RECOMMENDED para anclas de larga vida. Firma lenta, firma compacta</td>
+</tr>
+<tr class="odd">
+<td><code>SLH-DSA-SHA2-128f</code> / <code>192f</code> / <code>256f</code></td>
+<td>Basada en hash (sin estado)</td>
+<td>FIPS 205</td>
+<td>cat. 1 / 3 / 5</td>
+<td>32 / 48 / 64</td>
+<td>17 088 / 35 664 / 49 856</td>
+<td>OPTIONAL. Firma rápida, firma grande</td>
+</tr>
+<tr class="even">
+<td><code>FN-DSA-512</code> / <code>FN-DSA-1024</code></td>
+<td>Retículas NTRU</td>
+<td>FIPS 206 (<strong>borrador</strong>)</td>
+<td>cat. 1 / 5</td>
+<td>897 / 1 793</td>
+<td>≤ 666 / ≤ 1 280</td>
+<td><strong>RESERVED</strong>: no aceptar hasta que FIPS 206 sea final</td>
+</tr>
+<tr class="odd">
+<td><code>ML-DSA-65-Ed25519</code>, <code>ML-DSA-65-ES256</code>, <code>ML-DSA-87-ES384</code>, etc.</td>
+<td>Compuesto (PQ + clásico)</td>
+<td><code>draft-ietf-jose-pq-composite-sigs</code></td>
+<td>según componentes</td>
+<td>suma</td>
+<td>suma</td>
+<td><strong>EXPERIMENTAL</strong>: solo tras habilitación explícita</td>
+</tr>
+<tr class="even">
+<td>LMS / XMSS</td>
+<td>Hash-based con estado</td>
+<td>NIST SP 800-208</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td><strong>Fuera de alcance</strong>: el estado compartido entre firmantes es un riesgo operativo</td>
+</tr>
+<tr class="odd">
+<td><code>HS256/384/512</code>, <code>none</code></td>
+<td>MAC / sin firma</td>
+<td>RFC 7518</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td><strong>PROHIBITED</strong> para firmas verificables públicamente (manifiestos, operaciones, eventos)</td>
+</tr>
+</tbody>
+</table>
+<p>Notas:</p>
+<ul>
+<li>Una firma en base64url ocupa aproximadamente 4/3 de su tamaño binario: una firma ML-DSA-65 son unos 4 412 caracteres y su clave pública unos 2 603. Un manifiesto con firmas híbridas Ed25519 + ML-DSA-65 crece alrededor de 4,6 KB.</li>
+<li>Para webhooks de PSP que ya usan HMAC con clave simétrica de ≥ 256 bits, el perfil del PSP se mantiene (<a href="NCP-0007-payment-interface.html#s-15-3">sección 15.3</a>); aquí no se exige migrarlo.</li>
+<li>Estados: <strong>REQUIRED</strong> (toda implementación conforme debe soportarlo), <strong>RECOMMENDED</strong>, <strong>SHOULD</strong>, <strong>OPTIONAL</strong>, <strong>DEPRECATED</strong>, <strong>EXPERIMENTAL</strong>, <strong>RESERVED</strong>, <strong>PROHIBITED</strong>. El Security Council puede cambiar el estado de un algoritmo mediante una RFC corta sin reabrir el resto del protocolo.</li>
+<li>Un algoritmo no listado MUST tratarse como no soportado.</li>
+</ul>
+<h3 id="a-7">A.7 Perfiles de firma y política</h3>
+<p>Un <strong>perfil de firma</strong> es un conjunto nombrado de algoritmos que se exigen juntos.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Perfil</th>
+<th>Firmas exigidas</th>
+<th>Uso previsto</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>SIG-C1</code> Clásico</td>
+<td><code>Ed25519</code></td>
+<td>T0–T1, pruebas, interoperabilidad mínima. No cumple el objetivo PQ</td>
+</tr>
+<tr class="even">
+<td><code>SIG-H1</code> Híbrido (recomendado en transición)</td>
+<td><code>Ed25519</code> <strong>y</strong> <code>ML-DSA-65</code></td>
+<td>Manifiestos T2+, operaciones R3–R4</td>
+</tr>
+<tr class="odd">
+<td><code>SIG-P1</code> Solo PQC</td>
+<td><code>ML-DSA-65</code></td>
+<td>Cuando todos los verificadores objetivo soporten PQC</td>
+</tr>
+<tr class="even">
+<td><code>SIG-H2</code> Alta garantía</td>
+<td><code>ES384</code> (o <code>Ed448</code>) <strong>y</strong> <code>ML-DSA-87</code></td>
+<td>T4, jurisdicciones o industrias con requisitos reforzados</td>
+</tr>
+<tr class="odd">
+<td><code>SIG-A1</code> Ancla de larga vida</td>
+<td><code>ML-DSA-87</code> <strong>y</strong> <code>SLH-DSA-SHA2-192s</code> (más una pata clásica opcional)</td>
+<td>Claves raíz de registro, key sets, emisores de credenciales</td>
+</tr>
+<tr class="even">
+<td><code>SIG-X1</code> Compuesto (experimental)</td>
+<td>Un algoritmo compuesto de <a href="#a-6">A.6</a></td>
+<td>Evaluación de interoperabilidad</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Política de firma del emisor</strong>, dentro del objeto firmado:</p>
+<pre class="json"><code>&quot;trust&quot;: {
+  &quot;signature_policy&quot;: {
+    &quot;profile&quot;: &quot;SIG-H1&quot;,
+    &quot;mode&quot;: &quot;all&quot;,
+    &quot;required_algs&quot;: [&quot;Ed25519&quot;, &quot;ML-DSA-65&quot;],
+    &quot;min_pq&quot;: 1,
+    &quot;keyset_uri&quot;: &quot;https://business.example/.well-known/ncp/keys.json&quot;,
+    &quot;effective_from&quot;: &quot;2026-12-13T00:00:00Z&quot;
+  }
+}</code></pre>
+<ul>
+<li><code>mode: "all"</code> es el valor por defecto: todas las firmas de <code>required_algs</code> MUST ser válidas.</li>
+<li><code>mode: "threshold"</code> exige al menos <code>min_pq</code> firmas PQC válidas <strong>y</strong> las firmas de <code>required_algs</code>; sirve para rotaciones de algoritmo.</li>
+<li>No existe modo <code>any</code>: aceptar “cualquiera de” las firmas reduce la seguridad a la del eslabón más débil.</li>
+<li><strong>Política efectiva del verificador</strong> = la más restrictiva entre (a) la política local del verificador, (b) <code>trust.signature_policy</code> del objeto y (c) el estado <em>sticky</em> (<a href="#a-11">A.11</a>).</li>
+<li>Cada verificador MUST poder configurar un perfil mínimo por nivel de confianza (T0–T4) y por nivel de riesgo (R0–R4).</li>
+</ul>
+<p>Mínimos sugeridos como objetivo (propuesta a ratificar por el Security Council; la exigibilidad se gradúa según la tabla de transición de <a href="#a-14">A.14</a>):</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Contexto</th>
+<th>Perfil mínimo sugerido</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Manifiesto T0–T1</td>
+<td><code>SIG-C1</code> (se recomienda <code>SIG-H1</code>)</td>
+</tr>
+<tr class="even">
+<td>Manifiesto T2–T3</td>
+<td><code>SIG-H1</code></td>
+</tr>
+<tr class="odd">
+<td>Manifiesto T4</td>
+<td><code>SIG-H2</code> o <code>SIG-P1</code></td>
+</tr>
+<tr class="even">
+<td>Key set, atestación de registro, emisor de credenciales</td>
+<td><code>SIG-A1</code> (mínimo <code>SIG-H1</code>)</td>
+</tr>
+<tr class="odd">
+<td>Operación R3</td>
+<td><code>SIG-C1</code> (se recomienda <code>SIG-H1</code>)</td>
+</tr>
+<tr class="even">
+<td>Operación R4</td>
+<td><code>SIG-H1</code></td>
+</tr>
+<tr class="odd">
+<td>Evento / webhook</td>
+<td><code>SIG-C1</code> (se recomienda <code>SIG-H1</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="a-8">A.8 Claves: NCP Key Set</h3>
+<h4 id="a-8-1">A.8.1 Identificador de clave</h4>
+<pre class="text"><code>kid = &quot;ncp:key:sha256:&quot; || base64url( SHA-256( JCS( miembros_públicos_requeridos ) ) )</code></pre>
+<p>Los miembros requeridos son <code>{crv, kty, x}</code> para <code>OKP</code>, <code>{crv, kty, x, y}</code> para <code>EC</code>, <code>{e, kty, n}</code> para <code>RSA</code> y <code>{alg, kty, pub}</code> para <code>AKP</code>. Para los tipos que RFC 7638 ya cubre, el resultado equivale a ese thumbprint codificado con prefijo NCP. Las claves ML-DSA y SLH-DSA se representan con <code>kty: "AKP"</code> y los parámetros <code>pub</code> / <code>priv</code> según RFC 9964 (reconfirmar al congelar).</p>
+<h4 id="a-8-2">A.8.2 Documento</h4>
+<p>Se publica en <code>https://&lt;dominio&gt;/.well-known/ncp/keys.json</code> (y opcionalmente en registros):</p>
+<pre class="json"><code>{
+  &quot;entity_id&quot;: &quot;ncp:entity:co:business:example&quot;,
+  &quot;keyset&quot;: {
+    &quot;version&quot;: &quot;0.1.0&quot;,
+    &quot;sequence&quot;: 7,
+    &quot;updated_at&quot;: &quot;2026-12-13T12:00:00Z&quot;,
+    &quot;expires_at&quot;: &quot;2027-03-13T12:00:00Z&quot;
+  },
+  &quot;keys&quot;: [
+    {
+      &quot;kid&quot;: &quot;ncp:key:sha256:AAAA...&quot;,
+      &quot;kty&quot;: &quot;OKP&quot;, &quot;crv&quot;: &quot;Ed25519&quot;, &quot;x&quot;: &quot;&lt;base64url&gt;&quot;,
+      &quot;alg&quot;: &quot;Ed25519&quot;, &quot;use&quot;: &quot;sig&quot;,
+      &quot;ncp&quot;: {
+        &quot;purposes&quot;: [&quot;manifest&quot;, &quot;operation&quot;, &quot;event&quot;],
+        &quot;status&quot;: &quot;active&quot;,
+        &quot;not_before&quot;: &quot;2026-12-13T00:00:00Z&quot;,
+        &quot;not_after&quot;: &quot;2027-12-13T00:00:00Z&quot;
+      }
+    },
+    {
+      &quot;kid&quot;: &quot;ncp:key:sha256:BBBB...&quot;,
+      &quot;kty&quot;: &quot;AKP&quot;, &quot;alg&quot;: &quot;ML-DSA-65&quot;, &quot;pub&quot;: &quot;&lt;base64url&gt;&quot;, &quot;use&quot;: &quot;sig&quot;,
+      &quot;ncp&quot;: {
+        &quot;purposes&quot;: [&quot;manifest&quot;, &quot;operation&quot;, &quot;event&quot;],
+        &quot;status&quot;: &quot;active&quot;,
+        &quot;not_before&quot;: &quot;2026-12-13T00:00:00Z&quot;,
+        &quot;not_after&quot;: &quot;2027-12-13T00:00:00Z&quot;
+      }
+    }
+  ],
+  &quot;signatures&quot;: []
+}</code></pre>
+<p>Reglas:</p>
+<ul>
+<li>El key set se firma con <code>typ: "ncp-keyset+jws"</code>. <strong>Cada clave activa MUST firmar el key set</strong> (prueba de posesión), para impedir que alguien adjunte una clave pública ajena. En T2+ se exige además una firma de un ancla de confianza (<code>SIG-A1</code> o mínimo <code>SIG-H1</code>).</li>
+<li><code>purposes</code> ⊆ {<code>manifest</code>, <code>operation</code>, <code>event</code>, <code>attestation</code>, <code>keyset</code>}. Una clave MUST NOT reutilizarse entre algoritmos distintos y SHOULD tener un único propósito.</li>
+<li><code>status</code>: <code>pending</code> (publicada antes de su uso; <code>not_before</code> futuro), <code>active</code>, <code>retired</code> (no emite firmas nuevas; sus firmas anteriores siguen siendo verificables mientras <code>iat ≤ retired_at</code>), <code>revoked</code> (con <code>revoked_at</code>, <code>compromised_since</code> opcional y <code>reason</code> ∈ <code>keyCompromise</code>, <code>superseded</code>, <code>cessation</code>, <code>cryptoDeprecated</code>).</li>
+<li>Una clave nueva SHOULD publicarse como <code>pending</code> con antelación (propuesta: ≥ 7 días) para que las cachés la conozcan antes del primer uso.</li>
+<li>Vigencia máxima propuesta: claves de operación y evento ≤ 12 meses; claves de manifiesto ≤ 24 meses; anclas con ceremonia propia y plazos más largos.</li>
+<li>Los clientes y registros SHOULD cachear el key set con TTL ≤ 24 h y MUST invalidarlo ante <code>keyset.updated</code> o <code>key.revoked</code> (<a href="NCP-0011-events.html#s-19">sección 19</a>).</li>
+<li>El <code>keyset_uri</code> MUST pertenecer al mismo origen que el <code>manifest_uri</code> o a un origen respaldado por evidencia de confianza T2+, y su descarga MUST aplicar las defensas SSRF de la <a href="NCP-0006-trust-identity.html#s-22">sección 22</a>.</li>
+</ul>
+<h4 id="a-8-3">A.8.3 Vinculación con niveles de confianza</h4>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Nivel</th>
+<th>Cómo se vincula el key set con la entidad</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>T0</td>
+<td>Sin vinculación. La firma solo prueba continuidad de clave</td>
+</tr>
+<tr class="even">
+<td>T1</td>
+<td>Control del dominio y publicación en <code>.well-known</code> sobre TLS. <strong>Vulnerable a CRQC en la cadena TLS/WebPKI/DNS</strong></td>
+</tr>
+<tr class="odd">
+<td>T2–T3</td>
+<td>Credencial verificable (VC 2.0) que referencia el <code>kid</code> o el hash del key set, firmada por un emisor con perfil <code>SIG-A1</code> o <code>SIG-H1</code></td>
+</tr>
+<tr class="even">
+<td>T4</td>
+<td>Lo anterior más controles sectoriales y perfil <code>SIG-H2</code> o <code>SIG-P1</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="a-9">A.9 Emisión de firmas</h3>
+<h4 id="a-9-1">A.9.1 Interfaz del firmante (<em>Signer</em>)</h4>
+<p>El firmante es una interfaz <strong>local</strong> (librería, proceso o KMS/HSM), no una capacidad NCP de red:</p>
+<pre class="text"><code>sign(typ, object, profile | [kid...]) -&gt; signatures[]</code></pre>
+<h4 id="a-9-2">A.9.2 Algoritmo de emisión</h4>
+<ol type="1">
+<li>Validar el objeto contra su JSON Schema y verificar que no contiene secretos (<a href="NCP-0003-manifest.html#s-11-4">sección 11.4</a>).</li>
+<li>Para manifiestos y key sets: actualizar <code>updated_at</code>, <strong>incrementar <code>sequence</code></strong> (monótono por entidad) y fijar <code>expires_at</code>.</li>
+<li>Fijar <code>trust.signature_policy</code> <strong>antes</strong> de firmar (queda cubierta por la firma).</li>
+<li>Eliminar cualquier <code>signatures</code> previo.</li>
+<li>Calcular <code>payload = JCS(objeto)</code>.</li>
+<li>Para cada algoritmo del perfil:
+<ol type="1">
+<li>seleccionar una clave <code>active</code> con <code>purposes</code> compatible;</li>
+<li>construir la cabecera protegida (<code>alg</code>, <code>kid</code>, <code>typ</code>, <code>iat</code>, y <code>ncp.sigset</code> / <code>crit</code> si el perfil es multi-firma);</li>
+<li>calcular el <em>signing input</em> (<a href="#a-5">A.5</a>) y firmar con el backend de claves;</li>
+<li>usar Ed25519 puro; ECDSA con <code>r‖s</code> de longitud fija; ML-DSA en modo puro, contexto vacío y <strong>aleatoriedad “hedged”</strong> (el modo por defecto de FIPS 204).</li>
+</ol></li>
+<li><strong>Autoverificar cada firma</strong> con la clave pública antes de publicar. Detecta fallos de hardware, errores de integración y fallos inducidos.</li>
+<li>Insertar <code>signatures[]</code> y publicar el JSON. Si la fuente era YAML, conservarlo como fuente y regenerar el JSON con <code>NCP-YAML-1</code>.</li>
+</ol>
+<h4 id="a-9-3">A.9.3 Gestión de claves del firmante</h4>
+<ul>
+<li>Las claves privadas MUST residir en KMS/HSM o en almacenamiento protegido equivalente. Nunca en el repositorio ni en el manifiesto.</li>
+<li>Para ML-DSA y SLH-DSA se prefiere la representación de clave privada por <strong>semilla</strong> donde el estándar la defina.</li>
+<li>La rotación SHOULD ser solapada: publicar la clave nueva como <code>pending</code>, firmar con ambas durante la transición y retirar la antigua como <code>retired</code>.</li>
+<li><strong>Migración de algoritmo:</strong> añadir una clave nueva con el algoritmo nuevo (nunca “convertir” una clave), subir el perfil en <code>trust.signature_policy</code> y publicar un nuevo manifiesto con <code>sequence + 1</code>.</li>
+<li>Ante compromiso: marcar <code>revoked</code> con <code>compromised_since</code>, emitir <code>key.revoked</code>, y reemitir manifiestos con una clave nueva.</li>
+</ul>
+<h3 id="a-10">A.10 Verificación de firmas</h3>
+<h4 id="a-10-1">A.10.1 Algoritmo normativo</h4>
+<p><strong>Entradas:</strong> bytes del objeto (JSON o YAML), política local del verificador, hora actual <code>now</code>, resolvedor de claves, estado <em>sticky</em> por entidad.</p>
+<ol type="1">
+<li><strong>Límites.</strong> Rechazar si el objeto o <code>signatures</code> exceden los límites (<a href="#a-5">A.5</a>; objeto total propuesto ≤ 1 MiB) → <code>NCP_LIMIT_EXCEEDED</code>.</li>
+<li><strong>Parseo estricto.</strong> JSON estricto (sin duplicados, UTF-8 válido, I-JSON). Si es YAML, aplicar <code>NCP-YAML-1</code> → <code>NCP_CANON_ERROR</code> ante cualquier violación.</li>
+<li><strong>Forma de <code>signatures</code>.</strong> Debe ser un arreglo ≤ 8 con entradas válidas según su esquema → <code>NCP_SIG_MALFORMED</code>.</li>
+<li><strong>Payload.</strong> Eliminar <code>signatures</code> y calcular <code>payload = JCS(objeto)</code>. Extraer <code>identity.id</code>, <code>manifest.sequence</code> y <code>trust.signature_policy</code>.</li>
+<li><strong>Cabecera de cada entrada.</strong> Decodificar <code>protected</code> (base64url sin relleno) y parsear con JSON estricto. Exigir <code>alg</code>, <code>kid</code>, <code>typ</code>, <code>iat</code>. Rechazar parámetros prohibidos y <code>crit</code> no entendido. Exigir que <code>typ</code> corresponda al artefacto. Exigir que <code>alg</code> esté en la allowlist del verificador y no sea <code>PROHIBITED</code> ni <code>RESERVED</code> (<code>EXPERIMENTAL</code> solo si está habilitado) → <code>NCP_SIG_ALG_FORBIDDEN</code> / <code>NCP_SIG_ALG_UNSUPPORTED</code>.</li>
+<li><strong>Resolución de clave.</strong> Obtener el key set de la entidad (con defensas SSRF), verificar el propio key set (<a href="#a-8-2">A.8.2</a>) y localizar <code>kid</code>. Exigir <code>clave.alg == cabecera.alg</code>, <code>use == "sig"</code>, <code>purposes</code> compatible, <code>not_before ≤ iat ≤ not_after</code>, <code>iat ≤ now + skew</code>, <code>exp &gt; now − skew</code> si existe, y estado <code>active</code> o <code>retired</code> con <code>iat ≤ retired_at</code>. Una clave <code>revoked</code> invalida la firma si <code>iat ≥ compromised_since</code> (o siempre, si ese dato no existe) → <code>NCP_SIG_KEY_UNKNOWN</code> / <code>NCP_SIG_KEY_REVOKED</code> / <code>NCP_SIG_KEY_EXPIRED</code>. Tolerancia de reloj <code>skew</code> por defecto: 300 s.</li>
+<li><strong>Verificación criptográfica</strong> del <em>signing input</em> con comprobaciones estrictas:
+<ul>
+<li>Ed25519: verificación estricta (RFC 8032), rechazando <code>S</code> no canónica.</li>
+<li>ECDSA: <code>r‖s</code> de longitud fija; rechazar DER.</li>
+<li>ML-DSA / SLH-DSA: longitudes exactas de clave y firma; modo puro; contexto vacío.</li>
+<li>Resultado inválido → <code>NCP_SIG_INVALID</code>.</li>
+</ul></li>
+<li><strong>Política.</strong> Calcular la política efectiva (<a href="#a-7">A.7</a>). Exigir que cada algoritmo requerido tenga al menos una firma válida de claves distintas, que <code>ncp.sigset</code> sea coherente con la política y que se alcance <code>min_pq</code>. Una firma con algoritmo desconocido que la política <strong>no</strong> exige se ignora con advertencia; si la política la exige, falla → <code>NCP_SIG_POLICY_UNSATISFIED</code>.</li>
+<li><strong>Frescura y anti-rollback.</strong> Exigir <code>expires_at &gt; now</code>. Exigir <code>manifest.sequence ≥ última_vista</code> para esa entidad; si es igual y el digest difiere, es equivocación (<em>equivocation</em>) → <code>NCP_SIG_ROLLBACK</code> / <code>NCP_SIG_STALE</code>.</li>
+<li><strong>Estado sticky.</strong> Solo tras éxito completo, actualizar <code>última_vista</code> y, si procede, el indicador <code>pq_required</code> (<a href="#a-11">A.11</a>).</li>
+<li><strong>Resultado</strong> (<a href="#a-10-2">A.10.2</a>).</li>
+</ol>
+<p>Un verificador MUST NOT fallar de forma abierta (<em>fail-open</em>): cualquier error de red, de parseo o de key set resulta en <code>verified: false</code>.</p>
+<h4 id="a-10-2">A.10.2 Resultado de verificación</h4>
+<pre class="json"><code>{
+  &quot;verified&quot;: true,
+  &quot;checked_at&quot;: &quot;2026-12-13T12:00:05Z&quot;,
+  &quot;object&quot;: {
+    &quot;typ&quot;: &quot;ncp-manifest+jws&quot;,
+    &quot;entity_id&quot;: &quot;ncp:entity:co:business:example&quot;,
+    &quot;digest&quot;: &quot;sha256:9f2c...e41a&quot;,
+    &quot;sequence&quot;: 7
+  },
+  &quot;policy&quot;: {
+    &quot;effective_profile&quot;: &quot;SIG-H1&quot;,
+    &quot;satisfied&quot;: true,
+    &quot;pq_signatures_valid&quot;: 1
+  },
+  &quot;signatures&quot;: [
+    { &quot;kid&quot;: &quot;ncp:key:sha256:AAAA...&quot;, &quot;alg&quot;: &quot;Ed25519&quot;, &quot;status&quot;: &quot;valid&quot;, &quot;key_status&quot;: &quot;active&quot; },
+    { &quot;kid&quot;: &quot;ncp:key:sha256:BBBB...&quot;, &quot;alg&quot;: &quot;ML-DSA-65&quot;, &quot;status&quot;: &quot;valid&quot;, &quot;key_status&quot;: &quot;active&quot; }
+  ],
+  &quot;trust_level_supported&quot;: &quot;T1&quot;,
+  &quot;warnings&quot;: []
+}</code></pre>
+<p>Códigos de error normalizados: <code>NCP_LIMIT_EXCEEDED</code>, <code>NCP_CANON_ERROR</code>, <code>NCP_SIG_MALFORMED</code>, <code>NCP_SIG_ALG_UNSUPPORTED</code>, <code>NCP_SIG_ALG_FORBIDDEN</code>, <code>NCP_SIG_KEY_UNKNOWN</code>, <code>NCP_SIG_KEY_EXPIRED</code>, <code>NCP_SIG_KEY_REVOKED</code>, <code>NCP_SIG_INVALID</code>, <code>NCP_SIG_POLICY_UNSATISFIED</code>, <code>NCP_SIG_DOWNGRADE</code>, <code>NCP_SIG_STALE</code>, <code>NCP_SIG_ROLLBACK</code>, <code>NCP_KEYSET_UNREACHABLE</code>.</p>
+<p><code>verified: true</code> significa que el objeto es auténtico respecto a las claves que la entidad publicó y al nivel de confianza evaluado. <strong>No</strong> certifica que las capacidades declaradas sean reales (<a href="NCP-0003-manifest.html#s-11-4">sección 11.4</a>) ni sustituye la autorización (<a href="NCP-0006-trust-identity.html#s-14-3">sección 14.3</a>).</p>
+<h4 id="a-10-3">A.10.3 Capacidad <code>manifest.verify</code></h4>
+<p>Se añade <code>manifest.verify</code> a la categoría Trust (<a href="NCP-0001-core.html#s-10">sección 10</a>) como servicio de conveniencia de registros y gateways. Devuelve el resultado de <a href="#a-10-2">A.10.2</a>. Su respuesta <strong>no es autoritativa</strong>: los clientes con riesgo R3 o superior SHOULD verificar localmente (<a href="NCP-0004-registry.html#s-12-2">sección 12.2</a>).</p>
+<h3 id="a-11">A.11 Protección contra downgrade y stripping</h3>
+<ol type="1">
+<li><strong>Política firmada.</strong> <code>trust.signature_policy</code> forma parte del contenido firmado. Quitar una firma sin modificar la política produce <code>NCP_SIG_POLICY_UNSATISFIED</code>.</li>
+<li><strong><code>ncp.sigset</code>.</strong> Cada firma de un conjunto declara los algoritmos de todo el conjunto. Detecta eliminación parcial por un atacante que no puede falsificar firmas.</li>
+<li><strong>Estado <em>sticky</em> <code>pq_required</code>.</strong> Tras verificar con éxito un manifiesto cuya política exige PQC (<code>min_pq ≥ 1</code>), el verificador (cliente o registro) MUST recordarlo por entidad y rechazar manifiestos posteriores con política más débil → <code>NCP_SIG_DOWNGRADE</code>. Para retirar el estado se exige reverificación fuera de banda (T3+) o una RFC de transición. Retención propuesta ≥ 12 meses; los registros SHOULD publicar <code>pq_required</code> en el índice de la entidad.</li>
+<li><strong>Anti-rollback.</strong> <code>manifest.sequence</code> monótono y rechazo de equivocación (mismo <code>sequence</code>, distinto digest).</li>
+<li><strong>Allowlist del verificador.</strong> Los algoritmos aceptados nunca se infieren del objeto, ni de la clave, ni de un registro externo.</li>
+<li><strong>Sin confusión de algoritmo.</strong> El <code>alg</code> de la cabecera debe coincidir con el <code>alg</code> declarado en la clave.</li>
+</ol>
+<p>Límite inherente: frente a un atacante con CRQC, un manifiesto de una entidad que <strong>nunca</strong> publicó una firma PQC no puede protegerse retroactivamente. Por eso se recomienda publicar firmas híbridas con antelación en las entidades de larga vida.</p>
+<h3 id="a-12">A.12 Longevidad de la evidencia</h3>
+<ul>
+<li><strong>Atestación de registro.</strong> Al aceptar un manifiesto, un registro SHOULD emitir una atestación (<code>typ: ncp-attestation+jws</code>) sobre <code>{manifest_digest, keyset_digest, sequence, received_at, verification_result, registry_id}</code> con perfil mínimo <code>SIG-H1</code> (idealmente <code>SIG-A1</code>). Esa atestación aporta el tiempo confiable que el campo <code>iat</code> del firmante no ofrece.</li>
+<li><strong>Renovación.</strong> Antes de que un algoritmo pase a <code>DEPRECATED</code>, los registros SHOULD añadir una <strong>contrafirma PQC</strong> sobre la atestación anterior (renovación de evidencia, en el espíritu de RFC 4998), de modo que las firmas históricas conserven valor probatorio.</li>
+<li><strong>Transparencia (futuro).</strong> Un log de transparencia basado en árboles de Merkle (estilo RFC 9162) es compatible con firmas hash-based; queda como extensión opcional, no requerida en 0.1.x.</li>
+</ul>
+<h3 id="a-13">A.13 Aplicación por tipo de artefacto</h3>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Artefacto</th>
+<th><code>typ</code></th>
+<th>Dónde van las firmas</th>
+<th>Validez típica</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Manifiesto</td>
+<td><code>ncp-manifest+jws</code></td>
+<td><code>signatures</code> de nivel superior</td>
+<td>hasta <code>expires_at</code> (≤ 90 días, propuesta)</td>
+<td>Incluye <code>sequence</code>, <code>expires_at</code>, <code>trust.signature_policy</code></td>
+</tr>
+<tr class="even">
+<td>Key Set</td>
+<td><code>ncp-keyset+jws</code></td>
+<td><code>signatures</code> de nivel superior</td>
+<td>hasta <code>keyset.expires_at</code></td>
+<td>Firma de cada clave activa más ancla en T2+</td>
+</tr>
+<tr class="odd">
+<td>Solicitud de operación</td>
+<td><code>ncp-operation+jws</code></td>
+<td><code>signatures</code> de nivel superior</td>
+<td>≤ 5 min</td>
+<td>Se vincula a <code>operation_id</code>, <code>entity_id</code> (audiencia), <code>idempotency_key</code>, <code>created_at</code>, <code>expires_at</code></td>
+</tr>
+<tr class="even">
+<td>Evento / webhook</td>
+<td><code>ncp-event+jws</code></td>
+<td><code>signatures</code> en el envelope</td>
+<td>≤ 5 min más deduplicación por <code>event_id</code></td>
+<td>Aplica la regla de no asumir <em>exactly-once</em> (<a href="NCP-0011-events.html#s-19">sección 19</a>)</td>
+</tr>
+<tr class="odd">
+<td>Atestación de registro</td>
+<td><code>ncp-attestation+jws</code></td>
+<td><code>signatures</code> de nivel superior</td>
+<td>larga</td>
+<td>Ver <a href="#a-12">A.12</a></td>
+</tr>
+<tr class="even">
+<td>Credencial verificable</td>
+<td>(W3C)</td>
+<td>Mecanismo de seguridad de VC 2.0</td>
+<td>según emisor</td>
+<td>Recomendado <strong>VC-JOSE-COSE</strong>, que reutiliza este registro de algoritmos y por tanto los perfiles <code>SIG-*</code></td>
+</tr>
+</tbody>
+</table>
+<p>Reglas adicionales:</p>
+<ul>
+<li>Solicitudes de operación y eventos MUST incluir <code>expires_at</code>; los receptores MUST rechazar objetos vencidos o con <code>created_at</code> fuera de la tolerancia de reloj.</li>
+<li>RFC 9421 (HTTP Message Signatures) no se usa como mecanismo principal porque no cubre de forma estable los algoritmos PQC; los metadatos HTTP relevantes se vinculan mediante el propio objeto firmado.</li>
+<li>Los webhooks de PSP pueden conservar el esquema de autenticación del proveedor (<a href="NCP-0007-payment-interface.html#s-15-3">sección 15.3</a>). Esto no cambia la firma del evento NCP que el backend del negocio emita hacia sus consumidores.</li>
+</ul>
+<h3 id="a-14">A.14 Transición propuesta</h3>
+<p>Las fases no fijan fechas; el Security Council las ratifica por RFC.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Fase</th>
+<th>Emisores</th>
+<th>Verificadores</th>
+<th>Registros</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0. Borrador (actual)</td>
+<td>Pueden firmar <code>SIG-C1</code>; en pruebas SHOULD publicar <code>SIG-H1</code></td>
+<td>MUST verificar <code>Ed25519</code> y <code>ML-DSA-65</code></td>
+<td>Validan y exponen <code>pq: true/false</code></td>
+</tr>
+<tr class="even">
+<td>1. Híbrido por defecto</td>
+<td><code>SIG-H1</code> para manifiestos nuevos</td>
+<td>Política mínima por nivel T/R (<a href="#a-7">A.7</a>)</td>
+<td>Estado <em>sticky</em>, atestaciones <code>SIG-H1</code></td>
+</tr>
+<tr class="odd">
+<td>2. PQC en confianza alta</td>
+<td>T3 y T4 MUST incluir PQC; T2 SHOULD</td>
+<td>Rechazan T3+ sin PQC</td>
+<td>Anclas <code>SIG-A1</code></td>
+</tr>
+<tr class="even">
+<td>3. Clásico deprecado</td>
+<td>Solo PQC o híbrido</td>
+<td><code>SIG-C1</code> genera advertencia</td>
+<td>Contrafirmas PQC de renovación</td>
+</tr>
+<tr class="odd">
+<td>4. PQC por defecto</td>
+<td><code>SIG-P1</code> por defecto; la pata clásica es opcional</td>
+<td>Clásico solo con habilitación explícita</td>
+<td>Retiro gradual del clásico</td>
+</tr>
+</tbody>
+</table>
+<p>Como referencia externa, el borrador NIST IR 8547 propone deprecar los algoritmos de clave pública vulnerables a CRQC hacia 2030 y prohibirlos hacia 2035. Su versión vigente debe revisarse al ratificar las fases.</p>
+<h3 id="a-15">A.15 Consideraciones de implementación</h3>
+<ul>
+<li><strong>Bibliotecas.</strong> Preferir implementaciones auditadas: OpenSSL ≥ 3.5, AWS-LC, BoringSSL, liboqs; en Rust, <code>ed25519-dalek</code> (con verificación estricta), <code>p256</code> y crates de ML-DSA (por ejemplo <code>ml-dsa</code> o <code>aws-lc-rs</code>); en TypeScript, <code>node:crypto</code> según la versión de Node o las librerías <code>@noble/*</code>; en Python, <code>cryptography</code> más un binding de liboqs. La disponibilidad de ML-DSA y SLH-DSA varía por versión: verificar en cada release.</li>
+<li><strong>KMS / HSM.</strong> Varios proveedores de nube ya ofrecen ML-DSA o lo tienen en vista previa. Debe verificarse la disponibilidad real por proveedor y región antes de depender de ello.</li>
+<li><strong>Tamaño.</strong> Las firmas PQC aumentan el ancho de banda: respetar los límites de <a href="#a-5">A.5</a>, comprimir en transporte y no incrustar claves en cada firma.</li>
+<li><strong>Rendimiento de verificación.</strong> ML-DSA verifica rápido; SLH-DSA firma lento (variantes <code>s</code>) o genera firmas grandes (variantes <code>f</code>). Reservar SLH-DSA para anclas y atestaciones, no para tráfico de alto volumen.</li>
+<li><strong>Canalización.</strong> Usar siempre una librería JCS conforme y probarla con los vectores de <code>conformance/signatures/</code>. Las diferencias de serialización de números entre lenguajes son la causa más frecuente de fallos de verificación.</li>
+<li><strong>Transporte.</strong> Se recomienda TLS 1.3 con intercambio híbrido post-cuántico (por ejemplo, X25519 + ML-KEM) donde el stack lo soporte. No sustituye las firmas de este anexo.</li>
+</ul>
+<h3 id="a-16">A.16 Conformidad y vectores de prueba</h3>
+<p><strong>C0 — Manifest Compatible</strong> (<a href="conformance.html#s-23">sección 23</a>) incorpora:</p>
+<ul>
+<li>canonicalización JCS correcta;</li>
+<li>perfil <code>NCP-YAML-1</code> aplicado en la conversión;</li>
+<li>verificación de <code>Ed25519</code> y <code>ML-DSA-65</code>;</li>
+<li>aplicación del algoritmo <a href="#a-10-1">A.10.1</a> y de los códigos de error de <a href="#a-10-2">A.10.2</a>.</li>
+</ul>
+<p><strong>C2-PQSIG</strong> (nuevo perfil de conformidad): emisión y verificación de <code>SIG-H1</code>, <code>SIG-A1</code>, estado <em>sticky</em>, rotación y revocación de claves, y atestaciones de registro.</p>
+<p>Casos de prueba mínimos en <code>conformance/signatures/</code>:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Categoría</th>
+<th>Casos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Positivos</td>
+<td>Manifiesto <code>SIG-C1</code>, <code>SIG-H1</code>, <code>SIG-P1</code>, <code>SIG-A1</code>; YAML equivalente a JSON; rotación solapada</td>
+</tr>
+<tr class="even">
+<td>Canonicalización</td>
+<td>Orden de claves, Unicode, números extremos, duplicados rechazados, <code>signatures</code> ignorado en el payload</td>
+</tr>
+<tr class="odd">
+<td>YAML</td>
+<td>Anchors, aliases, merge keys, tags, <code>no</code>/<code>NO</code>, octales, documentos múltiples</td>
+</tr>
+<tr class="even">
+<td>Manipulación</td>
+<td>Payload alterado, firma truncada, cabecera alterada, <code>typ</code> incorrecto, <code>alg</code> intercambiado, <code>alg: none</code>, claves embebidas (<code>jwk</code>)</td>
+</tr>
+<tr class="odd">
+<td>Política</td>
+<td>Firma PQC eliminada, política debilitada, <code>ncp.sigset</code> inconsistente, <code>min_pq</code> no alcanzado</td>
+</tr>
+<tr class="even">
+<td>Claves</td>
+<td>Clave desconocida, expirada, <code>pending</code> usada antes de <code>not_before</code>, <code>retired</code> con <code>iat</code> posterior, <code>revoked</code>, longitudes incorrectas</td>
+</tr>
+<tr class="odd">
+<td>Estado</td>
+<td>Rollback de <code>sequence</code>, equivocación, downgrade tras <code>pq_required</code></td>
+</tr>
+<tr class="even">
+<td>Límites</td>
+<td>Más de 8 firmas, firma sobredimensionada, manifiesto &gt; límite</td>
+</tr>
+<tr class="odd">
+<td>Interoperabilidad</td>
+<td>Cada firma emitida por la implementación A (Node.js) se verifica en la B (Rust) y viceversa, para todos los algoritmos REQUIRED</td>
+</tr>
+</tbody>
+</table>
+<h3 id="a-17">A.17 Estándares de referencia y estado</h3>
+<p>El estado se verificó a 2026-12-13 donde se indica; el resto se basa en conocimiento previo y debe reconfirmarse al congelar la RFC.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Referencia</th>
+<th>Uso</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>RFC 8785 (JCS)</td>
+<td>Canonicalización JSON</td>
+<td>Informational. No reverificado</td>
+</tr>
+<tr class="even">
+<td>RFC 7493 (I-JSON)</td>
+<td>Restricciones de entrada</td>
+<td>Standards Track. No reverificado</td>
+</tr>
+<tr class="odd">
+<td>RFC 7515 / 7517 / 7518 / 8037 (JWS, JWK, JWA, OKP)</td>
+<td>Envelope y claves</td>
+<td>Standards Track. No reverificado</td>
+</tr>
+<tr class="even">
+<td>RFC 8032 / FIPS 186-5</td>
+<td>Ed25519, ECDSA</td>
+<td>Finales. No reverificado</td>
+</tr>
+<tr class="odd">
+<td>Identificadores <code>alg</code> completamente especificados para Ed25519 y Ed448 (RFC 9864)</td>
+<td>Nombres JOSE de las curvas</td>
+<td>No reverificado; confirmar contra el registro IANA de JOSE</td>
+</tr>
+<tr class="even">
+<td>FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA)</td>
+<td>PQC por retículas y por hash</td>
+<td><strong>Finales</strong> (agosto de 2024)</td>
+</tr>
+<tr class="odd">
+<td>RFC 9964</td>
+<td>ML-DSA en JOSE y COSE</td>
+<td><strong>Proposed Standard</strong> (verificado)</td>
+</tr>
+<tr class="even">
+<td>RFC 9881 / RFC 9882</td>
+<td>ML-DSA en X.509 y CMS</td>
+<td><strong>Proposed Standard</strong> (verificado); relevantes si se adoptan certificados X.509 en T3</td>
+</tr>
+<tr class="odd">
+<td>FIPS 206 (FN-DSA)</td>
+<td>Retículas NTRU compactas</td>
+<td><strong>Borrador</strong>; versión final esperada entre finales de 2026 y principios de 2027 según fuentes secundarias (verificado). No usar en producción hasta la versión final</td>
+</tr>
+<tr class="even">
+<td><code>draft-ietf-jose-pq-composite-sigs</code></td>
+<td>Firmas compuestas en JOSE/COSE</td>
+<td><strong>Borrador</strong> WG, revisión 06 de octubre de 2026 (verificado)</td>
+</tr>
+<tr class="odd">
+<td>SLH-DSA en JOSE/COSE</td>
+<td>Nombres <code>alg</code> de SLH-DSA</td>
+<td>Estado no verificado; confirmar el documento IETF y el registro IANA antes de fijar nombres</td>
+</tr>
+<tr class="even">
+<td>NIST SP 800-208</td>
+<td>LMS / XMSS</td>
+<td>Final. Excluido (<a href="#a-6">A.6</a>)</td>
+</tr>
+<tr class="odd">
+<td>NIST IR 8547</td>
+<td>Calendario de transición PQC</td>
+<td>Versión vigente por verificar</td>
+</tr>
+<tr class="even">
+<td>W3C VC 2.0 y VC-JOSE-COSE</td>
+<td>Credenciales</td>
+<td>Por verificar versión estable y perfiles</td>
+</tr>
+</tbody>
+</table>
+<p>Antes de congelar <code>NCP-0013</code> MUST confirmarse cada estado y el registro IANA de JOSE, y no deben tratarse borradores como dependencias definitivas (<a href="NCP-0001-core.html#s-21">sección 21</a>).</p>
+<h3 id="a-18">A.18 Asuntos abiertos</h3>
+<ul>
+<li>Adopción de algoritmos compuestos frente a firmas dobles independientes, una vez que <code>draft-ietf-jose-pq-composite-sigs</code> sea RFC.</li>
+<li>Nombres <code>alg</code> finales y <code>kty</code> de SLH-DSA y confirmación del uso de <code>AKP</code> y de su <em>thumbprint</em> (<a href="#a-8-1">A.8.1</a>).</li>
+<li>Inclusión de FN-DSA tras la publicación final de FIPS 206.</li>
+<li>Límites de tamaño definitivos (<a href="#a-5">A.5</a>, <a href="#a-10-1">A.10.1</a>) y vigencias de claves y manifiestos.</li>
+<li>Política de retención y reinicio del estado <em>sticky</em> (<a href="#a-11">A.11</a>).</li>
+<li>Autoridad de tiempo confiable (atestación de registro, RFC 3161 o log de transparencia).</li>
+<li>Revocación: latencia aceptable y mecanismo de propagación entre registros federados.</li>
+<li>Uso de certificados X.509 (RFC 9881) como evidencia en T3/T4.</li>
+<li>Perfil de webhooks de PSP con MAC frente a firmas asimétricas.</li>
+<li>Ceremonia de claves raíz para anclas <code>SIG-A1</code>.</li>
+<li>Vectores de prueba normativos para el perfil <code>NCP-YAML-1</code>.</li>
+</ul>
+<div class="pager"><span>← <a href="NCP-0012-cross-border.html">NCP-0012 Cross-border Commerce</a></span><span></span></div>
+<footer>NEXORA — Commerce without borders. Borrador experimental; no es un estándar ratificado. Actualizado 2026-12-13. Generado desde <code>spec/</code>.</footer>
+</main>
+<aside class="toc" aria-label="En esta página"><h4>En esta página</h4><ul><li class="l2"><a href="#annex-a">Anexo A — Firmas digitales y agilidad criptográfica (NCP-0013)</a></li><li class="l3"><a href="#a-1">A.1 Alcance y objetivos</a></li><li class="l3"><a href="#a-2">A.2 Principios de diseño</a></li><li class="l3"><a href="#a-3">A.3 Qué cambia con la amenaza cuántica</a></li><li class="l3"><a href="#a-4">A.4 Canonicalización y perfil YAML</a></li><li class="l3"><a href="#a-5">A.5 Formato de firma</a></li><li class="l3"><a href="#a-6">A.6 Registro de algoritmos</a></li><li class="l3"><a href="#a-7">A.7 Perfiles de firma y política</a></li><li class="l3"><a href="#a-8">A.8 Claves: NCP Key Set</a></li><li class="l3"><a href="#a-9">A.9 Emisión de firmas</a></li><li class="l3"><a href="#a-10">A.10 Verificación de firmas</a></li><li class="l3"><a href="#a-11">A.11 Protección contra downgrade y stripping</a></li><li class="l3"><a href="#a-12">A.12 Longevidad de la evidencia</a></li><li class="l3"><a href="#a-13">A.13 Aplicación por tipo de artefacto</a></li><li class="l3"><a href="#a-14">A.14 Transición propuesta</a></li><li class="l3"><a href="#a-15">A.15 Consideraciones de implementación</a></li><li class="l3"><a href="#a-16">A.16 Conformidad y vectores de prueba</a></li><li class="l3"><a href="#a-17">A.17 Estándares de referencia y estado</a></li><li class="l3"><a href="#a-18">A.18 Asuntos abiertos</a></li></ul></aside>
+</div>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

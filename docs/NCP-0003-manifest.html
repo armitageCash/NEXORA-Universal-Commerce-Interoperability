@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCP-0003 Manifest Specification · NEXORA NCP</title>
+<meta name="description" content="Declaración machine-readable de una entidad: formato JSON/YAML, estructura y reglas de publicación.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="Navegación"><a class="brand" href="index.html">NEXORA<small>Nexora Commerce Protocol · v0.1.0 draft</small></a>
+<input id="q" type="search" placeholder="Buscar en la especificación…" aria-label="Buscar" autocomplete="off"><ul id="results"></ul>
+<h4>Inicio</h4><ul><li><a href="index.html">Resumen</a></li><li><a href="spec.html">Documento completo</a></li></ul>
+<h4>RFC</h4><ul><li><a href="NCP-0000-overview.html"><span>0000</span>Visión, principios y arquitectura</a></li><li><a href="NCP-0001-core.html"><span>0001</span>Core Protocol</a></li><li><a href="NCP-0002-entity-capability.html"><span>0002</span>Entity &amp; Capability Model</a></li><li><a href="NCP-0003-manifest.html" aria-current="page"><span>0003</span>Manifest Specification</a></li><li><a href="NCP-0004-registry.html"><span>0004</span>Registry &amp; Federated Discovery</a></li><li><a href="NCP-0005-commerce-lifecycle.html"><span>0005</span>Commerce Lifecycle</a></li><li><a href="NCP-0006-trust-identity.html"><span>0006</span>Trust &amp; Identity</a></li><li><a href="NCP-0007-payment-interface.html"><span>0007</span>Payment Interface</a></li><li><a href="NCP-0008-bookable.html"><span>0008</span>Bookable Profile</a></li><li><a href="NCP-0009-payable.html"><span>0009</span>Payable Profile</a></li><li><a href="NCP-0010-mcp-binding.html"><span>0010</span>MCP Binding</a></li><li><a href="NCP-0011-events.html"><span>0011</span>Events &amp; Webhooks</a></li><li><a href="NCP-0012-cross-border.html"><span>0012</span>Cross-border Commerce</a></li><li><a href="NCP-0013-signatures.html"><span>0013</span>Signatures &amp; Cryptographic Agility</a></li></ul>
+<h4>Proceso</h4><ul><li><a href="conformance.html">Conformidad</a></li><li><a href="governance.html">Gobernanza abierta</a></li><li><a href="roadmap.html">Stack, hoja de ruta y estado</a></li></ul></nav>
+<main id="top"><span class="pill">NCP-0003</span><h1 style="margin-top:.5rem">Manifest Specification</h1><div class="meta">
+<div><b>Categoría</b>Standards Track</div><div><b>Estado</b>Draft / Experimental</div>
+<div><b>Versión</b>0.1.0</div><div><b>Actualizado</b>2026-12-13</div>
+<div><b>Depende de</b><a href="NCP-0001-core.html">NCP-0001</a>, <a href="NCP-0002-entity-capability.html">NCP-0002</a>, <a href="NCP-0013-signatures.html">NCP-0013</a></div><div><b>Origen</b>Documento fundacional: §11</div></div>
+<p class="notice">Borrador experimental. Las referencias «sección N» y «Anexo X» remiten al documento fundacional y enlazan a la RFC que contiene cada una.</p><h2 id="s-11">11. NCP Manifest</h2>
+<p>El manifiesto es la declaración machine-readable que permite describir una entidad y sus capacidades.</p>
+<h3 id="s-11-1">11.1 Formato</h3>
+<ul>
+<li>JSON es la representación canónica para intercambio.</li>
+<li>YAML puede utilizarse como formato alternativo de autoría.</li>
+<li>La versión del manifiesto debe ser independiente de la versión del protocolo.</li>
+<li>El manifiesto debe poder validarse mediante JSON Schema.</li>
+<li>Debe soportar firmas digitales verificables, emitidas y verificadas según el <a href="NCP-0013-signatures.html#annex-a">Anexo A</a> (NCP-0013).</li>
+<li>La firma se calcula sobre la forma canónica JSON (JCS, RFC 8785) del manifiesto sin el miembro <code>signatures</code>. Los bytes de un archivo YAML nunca se firman: el YAML se convierte a JSON con el perfil <code>NCP-YAML-1</code> (<a href="NCP-0013-signatures.html#a-4-2">Anexo A.4.2</a>).</li>
+<li>Soporta algoritmos pre-cuánticos (por ejemplo, Ed25519), post-cuánticos (ML-DSA, SLH-DSA) y combinaciones híbridas, con agilidad criptográfica y una política de firma declarada en el propio manifiesto.</li>
+</ul>
+<h3 id="s-11-2">11.2 Ubicación directa</h3>
+<p>Se propone el siguiente patrón:</p>
+<pre class="text"><code>https://business.example/.well-known/ncp/manifest.json</code></pre>
+<p>Una entidad también puede publicar su manifiesto en uno o varios registros federados.</p>
+<h3 id="s-11-3">11.3 Estructura propuesta</h3>
+<pre class="json"><code>{
+  &quot;protocol&quot;: {
+    &quot;name&quot;: &quot;ncp&quot;,
+    &quot;version&quot;: &quot;0.1.0&quot;
+  },
+  &quot;manifest&quot;: {
+    &quot;version&quot;: &quot;0.1.0&quot;,
+    &quot;sequence&quot;: 1,
+    &quot;updated_at&quot;: &quot;2026-12-13T12:00:00Z&quot;,
+    &quot;expires_at&quot;: &quot;2027-03-13T12:00:00Z&quot;
+  },
+  &quot;identity&quot;: {
+    &quot;id&quot;: &quot;ncp:entity:co:business:example&quot;,
+    &quot;type&quot;: &quot;business&quot;,
+    &quot;name&quot;: &quot;Example Business&quot;,
+    &quot;jurisdiction&quot;: &quot;CO&quot;
+  },
+  &quot;business&quot;: {
+    &quot;description&quot;: &quot;Example commercial entity&quot;
+  },
+  &quot;profiles&quot;: [&quot;BOOKABLE&quot;, &quot;PAYABLE&quot;],
+  &quot;capabilities&quot;: [],
+  &quot;offerings&quot;: [],
+  &quot;localization&quot;: {
+    &quot;languages&quot;: [&quot;es-CO&quot;],
+    &quot;currencies&quot;: [&quot;COP&quot;]
+  },
+  &quot;payment_methods&quot;: [],
+  &quot;policies&quot;: {},
+  &quot;trust&quot;: {
+    &quot;signature_policy&quot;: {
+      &quot;profile&quot;: &quot;SIG-H1&quot;,
+      &quot;mode&quot;: &quot;all&quot;,
+      &quot;required_algs&quot;: [&quot;Ed25519&quot;, &quot;ML-DSA-65&quot;],
+      &quot;min_pq&quot;: 1,
+      &quot;keyset_uri&quot;: &quot;https://business.example/.well-known/ncp/keys.json&quot;
+    }
+  },
+  &quot;signatures&quot;: [
+    { &quot;protected&quot;: &quot;&lt;base64url&gt;&quot;, &quot;signature&quot;: &quot;&lt;base64url, Ed25519&gt;&quot; },
+    { &quot;protected&quot;: &quot;&lt;base64url&gt;&quot;, &quot;signature&quot;: &quot;&lt;base64url, ML-DSA-65&gt;&quot; }
+  ]
+}</code></pre>
+<h3 id="s-11-4">11.4 Reglas de publicación</h3>
+<p>El manifiesto no debe contener:</p>
+<ul>
+<li>Contraseñas.</li>
+<li>API keys.</li>
+<li>Tokens privados.</li>
+<li>Secretos de PSP.</li>
+<li>Datos personales de clientes.</li>
+<li>Referencias privadas de facturas o cuentas.</li>
+<li>Información que permita ejecutar operaciones sin autorización.</li>
+</ul>
+<p>El manifiesto debe describir capacidades, no exponer credenciales. La firma y procedencia deben poder verificarse. La implementación debe comprobar que las capacidades declaradas corresponden a operaciones reales.</p>
+<p>Las claves públicas de firma se publican en el NCP Key Set (<a href="NCP-0013-signatures.html#a-8">Anexo A.8</a>) y nunca se embeben en la firma. Una clave privada jamás forma parte de un manifiesto.</p>
+<div class="pager"><span>← <a href="NCP-0002-entity-capability.html">NCP-0002 Entity &amp; Capability Model</a></span><span><a href="NCP-0004-registry.html">NCP-0004 Registry &amp; Federated Discovery</a> →</span></div>
+<footer>NEXORA — Commerce without borders. Borrador experimental; no es un estándar ratificado. Actualizado 2026-12-13. Generado desde <code>spec/</code>.</footer>
+</main>
+<aside class="toc" aria-label="En esta página"><h4>En esta página</h4><ul><li class="l2"><a href="#s-11">11. NCP Manifest</a></li><li class="l3"><a href="#s-11-1">11.1 Formato</a></li><li class="l3"><a href="#s-11-2">11.2 Ubicación directa</a></li><li class="l3"><a href="#s-11-3">11.3 Estructura propuesta</a></li><li class="l3"><a href="#s-11-4">11.4 Reglas de publicación</a></li></ul></aside>
+</div>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

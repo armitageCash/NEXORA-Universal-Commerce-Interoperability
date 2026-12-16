@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCP-0004 Registry &amp; Federated Discovery · NEXORA NCP</title>
+<meta name="description" content="Registros públicos y privados, modelo de datos, APIs, ciclo de vida, federación y enrutamiento.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="Navegación"><a class="brand" href="index.html">NEXORA<small>Nexora Commerce Protocol · v0.1.0 draft</small></a>
+<input id="q" type="search" placeholder="Buscar en la especificación…" aria-label="Buscar" autocomplete="off"><ul id="results"></ul>
+<h4>Inicio</h4><ul><li><a href="index.html">Resumen</a></li><li><a href="spec.html">Documento completo</a></li></ul>
+<h4>RFC</h4><ul><li><a href="NCP-0000-overview.html"><span>0000</span>Visión, principios y arquitectura</a></li><li><a href="NCP-0001-core.html"><span>0001</span>Core Protocol</a></li><li><a href="NCP-0002-entity-capability.html"><span>0002</span>Entity &amp; Capability Model</a></li><li><a href="NCP-0003-manifest.html"><span>0003</span>Manifest Specification</a></li><li><a href="NCP-0004-registry.html" aria-current="page"><span>0004</span>Registry &amp; Federated Discovery</a></li><li><a href="NCP-0005-commerce-lifecycle.html"><span>0005</span>Commerce Lifecycle</a></li><li><a href="NCP-0006-trust-identity.html"><span>0006</span>Trust &amp; Identity</a></li><li><a href="NCP-0007-payment-interface.html"><span>0007</span>Payment Interface</a></li><li><a href="NCP-0008-bookable.html"><span>0008</span>Bookable Profile</a></li><li><a href="NCP-0009-payable.html"><span>0009</span>Payable Profile</a></li><li><a href="NCP-0010-mcp-binding.html"><span>0010</span>MCP Binding</a></li><li><a href="NCP-0011-events.html"><span>0011</span>Events &amp; Webhooks</a></li><li><a href="NCP-0012-cross-border.html"><span>0012</span>Cross-border Commerce</a></li><li><a href="NCP-0013-signatures.html"><span>0013</span>Signatures &amp; Cryptographic Agility</a></li></ul>
+<h4>Proceso</h4><ul><li><a href="conformance.html">Conformidad</a></li><li><a href="governance.html">Gobernanza abierta</a></li><li><a href="roadmap.html">Stack, hoja de ruta y estado</a></li></ul></nav>
+<main id="top"><span class="pill">NCP-0004</span><h1 style="margin-top:.5rem">Registry &amp; Federated Discovery</h1><div class="meta">
+<div><b>Categoría</b>Standards Track</div><div><b>Estado</b>Draft / Experimental</div>
+<div><b>Versión</b>0.1.0</div><div><b>Actualizado</b>2026-12-13</div>
+<div><b>Depende de</b><a href="NCP-0003-manifest.html">NCP-0003</a>, <a href="NCP-0006-trust-identity.html">NCP-0006</a>, <a href="NCP-0013-signatures.html">NCP-0013</a></div><div><b>Origen</b>Documento fundacional: §12, Anexo B</div></div>
+<p class="notice">Borrador experimental. Las referencias «sección N» y «Anexo X» remiten al documento fundacional y enlazan a la RFC que contiene cada una.</p><h2 id="s-12">12. Descubrimiento federado</h2>
+<p>NEXORA utiliza registros independientes que pueden intercambiar referencias a entidades y manifiestos.</p>
+<p>Cada operador puede:</p>
+<ul>
+<li>Indexar entidades y capacidades.</li>
+<li>Validar estructura y firma (<a href="NCP-0013-signatures.html#a-10">Anexo A.10</a>).</li>
+<li>Registrar procedencia y marcas de tiempo.</li>
+<li>Consultar evidencias de confianza.</li>
+<li>Publicar resultados de búsqueda.</li>
+<li>Propagar actualizaciones y revocaciones.</li>
+</ul>
+<p>Un registro no puede:</p>
+<ul>
+<li>Confirmar disponibilidad real.</li>
+<li>Crear o confirmar reservas en nombre del negocio.</li>
+<li>Autorizar o capturar pagos.</li>
+<li>Alterar capacidades declaradas.</li>
+<li>Sustituir la autoridad del backend de la entidad.</li>
+</ul>
+<h3 id="s-12-1">12.1 Consistencia</h3>
+<p>El descubrimiento puede ser eventualmente consistente. La disponibilidad, autorización y ejecución deben consultarse con la autoridad correspondiente en el momento de operar.</p>
+<p>Un resultado de búsqueda no garantiza disponibilidad, precio final, autorización ni aceptación.</p>
+<h3 id="s-12-2">12.2 Confianza entre registros</h3>
+<p>No debe existir confianza automática entre registros. Cada implementación debe declarar su política de confianza, fuentes, procedencia y tratamiento de registros externos.</p>
+<h3 id="s-12-3">12.3 Firmas, claves y procedencia</h3>
+<p>Los registros validan las firmas de manifiestos y key sets conforme al <a href="NCP-0013-signatures.html#a-10">Anexo A.10</a>, conservan el resultado de verificación y lo propagan como metadato, no como verdad autoritativa. Un registro no puede firmar en nombre de una entidad; puede emitir atestaciones propias (<a href="NCP-0013-signatures.html#a-12">Anexo A.12</a>) que dejan constancia de qué verificó y cuándo. Una referencia recibida de otro registro debe verificarse localmente o tratarse como no verificada (<a href="#s-12-2">sección 12.2</a>). Los registros conservan el estado PQC <em>sticky</em> (Anexo <a href="NCP-0013-signatures.html#a-11">A.11</a>) y propagan las revocaciones de claves.</p>
+<h3 id="s-12-4">12.4 Registry de referencia</h3>
+<p>El diseño del Registry (público, privado, híbrido y regional), su modelo de datos, sus APIs, el ciclo de vida de las entradas y el protocolo de federación se especifican en el <a href="#annex-b">Anexo B</a> (NCP-0004).</p>
+<h2 id="annex-b">Anexo B — Registry y descubrimiento federado (NCP-0004)</h2>
+<p><strong>Estado:</strong> Draft / Experimental. Contenido inicial de la RFC <code>NCP-0004 Registry &amp; Federated Discovery</code>. Depende de NCP-0003 (Manifest), NCP-0006 (Trust &amp; Identity) y NCP-0013 (<a href="NCP-0013-signatures.html#annex-a">Anexo A</a>, firmas).</p>
+<h3 id="b-1">B.1 Definición y alcance</h3>
+<p>El <strong>Registry</strong> es un directorio firmado y verificable de entidades comerciales. Responde tres preguntas:</p>
+<ol type="1">
+<li>¿Quién existe?</li>
+<li>¿Qué declara que puede hacer?</li>
+<li>¿Cuánto se puede confiar en esa declaración?</li>
+</ol>
+<p>Es el análogo comercial de un registro de paquetes (estilo npm): las entidades publican manifiestos versionados y firmados; los consumidores los resuelven, los buscan y los verifican. A diferencia de un registro de paquetes, lo central es <strong>descubrir y resolver</strong>, y los manifiestos <strong>caducan</strong> (<code>expires_at</code>).</p>
+<p>El Registry <strong>no</strong> hace lo siguiente (<a href="NCP-0000-overview.html#s-4">secciones 4</a> y <a href="#s-12">12</a>):</p>
+<ul>
+<li>Confirmar disponibilidad, precio final o aceptación de una operación.</li>
+<li>Crear o confirmar reservas, ni tocar pagos.</li>
+<li>Modificar lo que la entidad declaró.</li>
+<li>Firmar en nombre de una entidad. Solo puede emitir <strong>atestaciones propias</strong> sobre lo que verificó (<a href="NCP-0013-signatures.html#a-12">A.12</a>).</li>
+</ul>
+<h3 id="b-2">B.2 Un producto, dos ejes de configuración</h3>
+<p>Un registro público y uno privado son <strong>el mismo software</strong> con distinta configuración:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Eje</th>
+<th>Valores</th>
+<th>Efecto</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Visibilidad</td>
+<td><code>public</code>, <code>private</code></td>
+<td>Quién puede leer, buscar y federar. En <code>private</code> toda lectura requiere autenticación</td>
+</tr>
+<tr class="even">
+<td>Política de confianza</td>
+<td>nivel T mínimo para listar, perfiles de firma aceptados (<code>SIG-*</code>), pares seguidos</td>
+<td>Qué entra al índice y con qué piso de confianza</td>
+</tr>
+</tbody>
+</table>
+<p>Despliegues típicos:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Público</td>
+<td>Cualquiera publica en T0; niveles de confianza visibles; lectura abierta con <em>rate limits</em></td>
+</tr>
+<tr class="even">
+<td>Privado</td>
+<td>Cadena, consorcio o red B2B. Autenticación OIDC o mTLS; la búsqueda se filtra por quien consulta</td>
+</tr>
+<tr class="odd">
+<td>Híbrido</td>
+<td>Un privado que sigue a uno o varios públicos como <em>upstream</em>, cada uno con su política</td>
+</tr>
+<tr class="even">
+<td>Regional</td>
+<td>Nodo por jurisdicción, alineado con <code>NCP-JUR-*</code></td>
+</tr>
+<tr class="odd">
+<td>Autoalojado de una entidad</td>
+<td><code>/.well-known/ncp/manifest.json</code> actúa como un registro de una sola entidad</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Una instancia = un registro = una base de datos.</strong> No se define multi-tenancy dentro de una misma base en 0.1.x (ADR-0003 del repositorio).</p>
+<h3 id="b-3">B.3 Modelo conceptual</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Concepto</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Entity</strong></td>
+<td>Participante económico con identificador <code>ncp:entity:…</code>, estado, nivel de confianza y dominio verificado (si lo tiene)</td>
+</tr>
+<tr class="even">
+<td><strong>Publisher</strong></td>
+<td>Sujeto autorizado a publicar por una entidad (<code>owner</code>, <code>publisher</code>, <code>viewer</code>). Una agencia o integrador puede publicar sin ser la entidad</td>
+</tr>
+<tr class="odd">
+<td><strong>Manifest version</strong></td>
+<td>Versión <strong>inmutable</strong> y firmada de un manifiesto, con <code>sequence</code> monótono y resultado de verificación</td>
+</tr>
+<tr class="even">
+<td><strong>Key set</strong></td>
+<td>Documento firmado con las claves públicas de la entidad (<a href="NCP-0013-signatures.html#a-8">Anexo A.8</a>) y su proyección en claves individuales</td>
+</tr>
+<tr class="odd">
+<td><strong>Attestation</strong></td>
+<td>Constancia firmada del propio registro: “recibí y verifiqué esto en esta fecha”</td>
+</tr>
+<tr class="even">
+<td><strong>Change log</strong></td>
+<td>Bitácora append-only, encadenada por hash, con numeración monótona. Alimenta la federación</td>
+</tr>
+<tr class="odd">
+<td><strong>Checkpoint</strong></td>
+<td>Resumen firmado de la bitácora hasta una secuencia dada</td>
+</tr>
+<tr class="even">
+<td><strong>Peer</strong></td>
+<td>Otro registro al que se sigue o con el que se federa</td>
+</tr>
+<tr class="odd">
+<td><strong>Imported ref</strong></td>
+<td>Referencia importada de un par, con su procedencia y su verificación local</td>
+</tr>
+</tbody>
+</table>
+<p>Esquema de referencia en PostgreSQL: <code>apps/registry-api/migrations/</code> del repositorio.</p>
+<h3 id="b-4">B.4 Identificadores y namespaces (propuesta)</h3>
+<p>Esta propuesta cierra parcialmente la <a href="NCP-0001-core.html#s-7">sección 7</a> y queda sujeta a ratificación.</p>
+<ol type="1">
+<li><strong>Formato:</strong> <code>ncp:entity:&lt;jur&gt;:&lt;tipo&gt;:&lt;slug&gt;</code>, donde <code>&lt;jur&gt;</code> es ISO 3166-1 alfa-2 en minúsculas, <code>&lt;tipo&gt;</code> ∈ {<code>business</code>, <code>individual</code>, <code>organization</code>} y <code>&lt;slug&gt;</code> cumple <code>[a-z0-9]+(-[a-z0-9]+)*</code>, de 3 a 63 caracteres.</li>
+<li><strong>Autoridad de asignación:</strong> el registro que acepta por primera vez la reclamación asigna el identificador en su espacio de nombres (<em>home registry</em>). Un identificador es único <strong>dentro de su autoridad</strong>.</li>
+<li><strong>Anclaje a dominio:</strong> desde T1, la entidad queda vinculada a un <code>home_domain</code> verificado. El par (identificador, dominio) es lo que usa la federación para detectar colisiones.</li>
+<li><strong>Colisiones entre registros:</strong> nunca se fusionan. Un registro que recibe el mismo identificador con distinto dominio o distinto key set lo marca como <code>conflict</code> y lo expone con el calificador de autoridad. La política local decide el orden; por defecto: mayor nivel de confianza, luego reclamación verificada más antigua.</li>
+<li><strong>Slugs reservados y similitud:</strong> al registrar, el registro rechaza slugs reservados (marca, sistema, suplantación) y evalúa la similitud con slugs existentes (<em>typosquatting</em>). Una similitud alta exige revisión.</li>
+<li><strong>Provisionalidad de T0:</strong> un slug T0 puede ser reclamado por quien verifique el dominio correspondiente tras una ventana de disputa (propuesta: 30 días).</li>
+<li><strong>Renombrado:</strong> el identificador es inmutable. Un cambio de nombre comercial se refleja en <code>name</code>, no en el identificador; una migración de identificador se publica como alias con <code>superseded_by</code>.</li>
+<li><strong>Espacios privados:</strong> un identificador de un registro privado <strong>nunca</strong> se resuelve contra un registro público (<a href="#b-9">B.9</a>).</li>
+</ol>
+<h3 id="b-5">B.5 Ciclo de vida</h3>
+<pre class="text"><code>submitted ──verificación──► verified ──política de listado──► listed
+    │                           │                               │
+    └──────────── withdrawn ◄───┴──── suspended ◄───────────────┤
+                                                                ▼
+                                               expired ──renovación──► listed</code></pre>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Estado</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>submitted</code></td>
+<td>Entidad registrada; manifiesto aún no verificado</td>
+</tr>
+<tr class="even">
+<td><code>verified</code></td>
+<td>Firma y política del manifiesto verificadas</td>
+</tr>
+<tr class="odd">
+<td><code>listed</code></td>
+<td>Aparece en búsqueda y resolución</td>
+</tr>
+<tr class="even">
+<td><code>suspended</code></td>
+<td>Retirada temporal por el operador (abuso, disputa, revocación de claves)</td>
+</tr>
+<tr class="odd">
+<td><code>expired</code></td>
+<td>El manifiesto vigente caducó; deja de aparecer en búsqueda sin intervención humana</td>
+</tr>
+<tr class="even">
+<td><code>withdrawn</code></td>
+<td>Retirada por el titular; se conserva el historial</td>
+</tr>
+</tbody>
+</table>
+<p>Reglas:</p>
+<ul>
+<li>Los manifiestos caducan solos; un proceso periódico marca como <code>expired</code> y registra <code>manifest.expired</code> en la bitácora.</li>
+<li>Los manifiestos y key sets son inmutables: solo cambia su estado (<code>current</code> → <code>superseded</code> / <code>expired</code>).</li>
+<li>Un cambio de estado de una entidad genera una entrada en la bitácora.</li>
+</ul>
+<h3 id="b-6">B.6 APIs</h3>
+<p>Tres contratos, todos bajo <code>/v1</code> y con errores en Problem Details con códigos NCP (<a href="NCP-0013-signatures.html#a-10-2">Anexo A.10.2</a>).</p>
+<p><strong>Publisher API</strong> (autenticada; exige delegación vigente sobre la entidad):</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Método y ruta</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>POST /v1/entities</code></td>
+<td>Registrar una entidad (reserva identificador, evalúa similitud)</td>
+</tr>
+<tr class="even">
+<td><code>POST /v1/entities/{id}/domain-challenges</code></td>
+<td>Crear un desafío de dominio (<code>dns_txt</code> o <code>well_known</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>POST /v1/entities/{id}/domain-challenges/{cid}/verify</code></td>
+<td>Verificar el desafío</td>
+</tr>
+<tr class="even">
+<td><code>POST /v1/entities/{id}/keysets</code></td>
+<td>Publicar un key set firmado</td>
+</tr>
+<tr class="odd">
+<td><code>POST /v1/entities/{id}/manifests</code></td>
+<td>Publicar un manifiesto firmado (<a href="#b-7">B.7</a>)</td>
+</tr>
+<tr class="even">
+<td><code>PUT /v1/entities/{id}/publishers/{subject}</code></td>
+<td>Delegar publicación</td>
+</tr>
+<tr class="odd">
+<td><code>DELETE /v1/entities/{id}</code></td>
+<td>Retirar la entidad</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Discovery API</strong> (anónima en registros públicos, con <em>rate limits</em>):</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Método y ruta</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>GET /v1/resolve/{ncp_id}</code></td>
+<td>Resolver un identificador a su manifiesto vigente y evidencia</td>
+</tr>
+<tr class="even">
+<td><code>GET /v1/entities/{id}</code></td>
+<td>Ficha de la entidad, nivel de confianza y estado</td>
+</tr>
+<tr class="odd">
+<td><code>GET /v1/entities/{id}/manifest</code></td>
+<td>Manifiesto vigente (<code>ETag</code> = digest)</td>
+</tr>
+<tr class="even">
+<td><code>GET /v1/entities/{id}/manifests/{sequence}</code></td>
+<td>Versión histórica</td>
+</tr>
+<tr class="odd">
+<td><code>GET /v1/entities/{id}/keyset</code></td>
+<td>Key set vigente</td>
+</tr>
+<tr class="even">
+<td><code>GET /v1/search</code></td>
+<td>Búsqueda por <code>q</code>, <code>profile</code>, <code>operation</code>, <code>jurisdiction</code>, <code>min_trust</code>, <code>language</code>, <code>currency</code></td>
+</tr>
+<tr class="odd">
+<td><code>GET /.well-known/ncp/registry.json</code></td>
+<td>Metadatos del registro: identificador, visibilidad, perfiles aceptados, claves del registro</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Federation API</strong>:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Método y ruta</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>GET /v1/changes?since={seq}&amp;limit={n}</code></td>
+<td>Bitácora con <code>prev_hash</code> y <code>entry_hash</code></td>
+</tr>
+<tr class="even">
+<td><code>GET /v1/checkpoints/latest</code></td>
+<td>Último checkpoint firmado</td>
+</tr>
+<tr class="odd">
+<td><code>GET /v1/checkpoints/{seq}</code></td>
+<td>Checkpoint por secuencia</td>
+</tr>
+<tr class="even">
+<td><code>GET /v1/revocations?since={seq}</code></td>
+<td>Subconjunto de revocaciones, con prioridad</td>
+</tr>
+</tbody>
+</table>
+<p>Las respuestas de la Discovery API incluyen siempre la evidencia mínima para verificar localmente (manifiesto firmado, key set y atestación), de modo que un cliente de riesgo R3 o superior no tenga que confiar en el registro (<a href="NCP-0013-signatures.html#a-10-3">A.10.3</a>).</p>
+<h3 id="b-7">B.7 Publicación de un manifiesto</h3>
+<p>Un <code>POST /v1/entities/{id}/manifests</code> ejecuta, en una sola transacción:</p>
+<ol type="1">
+<li>Autenticar al publisher y comprobar delegación vigente.</li>
+<li>Aplicar límites de tamaño y rate limit.</li>
+<li>Verificar el manifiesto con el algoritmo de <a href="NCP-0013-signatures.html#a-10-1">A.10.1</a>, resolviendo el key set de la entidad.</li>
+<li>Evaluar la política efectiva: política de la instancia, <code>trust.signature_policy</code> del manifiesto y estado <em>sticky</em> <code>pq_required</code> de la entidad.</li>
+<li>Comprobar <code>sequence</code> (estrictamente creciente) y <code>expires_at</code> (propuesta: ≤ 90 días).</li>
+<li>Calcular el nivel de confianza alcanzado (<a href="NCP-0013-signatures.html#a-8-3">A.8.3</a>) y comprobar el mínimo exigido para listar.</li>
+<li>Insertar la versión inmutable y marcar la anterior como <code>superseded</code>.</li>
+<li>Actualizar la entidad y el índice de búsqueda.</li>
+<li>Emitir una atestación firmada por el registro.</li>
+<li>Registrar <code>manifest.updated</code> en la bitácora.</li>
+</ol>
+<p>La publicación es <strong>idempotente por digest</strong>: reenviar el mismo manifiesto devuelve la misma versión. Un <code>sequence</code> repetido con distinto digest es equivocación y se rechaza con <code>NCP_SIG_ROLLBACK</code>.</p>
+<p>Un fallo de cualquier paso revierte todo; no existen estados parciales.</p>
+<h3 id="b-8">B.8 Federación</h3>
+<p>La federación es <strong>pull</strong>, sin P2P ni consenso distribuido (<a href="roadmap.html#s-25">sección 25</a>).</p>
+<p><strong>Bitácora encadenada.</strong> Cada entrada lleva <code>prev_hash</code> y <code>entry_hash</code>:</p>
+<pre class="text"><code>entry_hash = hex( SHA-256( prev_hash || &quot;|&quot; || seq || &quot;|&quot; || kind || &quot;|&quot; || ncp_id || &quot;|&quot; || ref_digest_or_empty ) )</code></pre>
+<p>La primera entrada usa <code>prev_hash</code> = 64 ceros. Los pares recomputan la cadena. Los números <code>seq</code> son monótonos pero pueden tener huecos.</p>
+<p><strong>Checkpoints.</strong> Periódicamente el registro firma <code>{registry_id, seq_upto, root_hash, issued_at}</code> (<code>typ: ncp-attestation+jws</code>, perfil mínimo <code>SIG-H1</code>, idealmente <code>SIG-A1</code>).</p>
+<p><strong>Algoritmo del consumidor</strong> (por cada par seguido):</p>
+<ol type="1">
+<li>Obtener los cambios con <code>since = last_seq</code>.</li>
+<li>Verificar la continuidad de la cadena de hashes.</li>
+<li>Verificar la firma del checkpoint más reciente con las claves del par (fijadas fuera de banda o por TOFU con alerta ante cambios).</li>
+<li>Para cada cambio de manifiesto: obtener el manifiesto y <strong>verificarlo localmente</strong> (<a href="NCP-0013-signatures.html#a-10-1">A.10.1</a>). Nunca se hereda el resultado de verificación del par.</li>
+<li>Aplicar el piso de confianza y los perfiles aceptados configurados para ese par.</li>
+<li>Guardar la procedencia: par de origen, secuencia remota, fecha de recepción y resultado local.</li>
+<li>Procesar primero las revocaciones.</li>
+</ol>
+<p><strong>Reglas:</strong></p>
+<ul>
+<li>No hay confianza automática ni transitiva entre registros (12.2).</li>
+<li><strong>Detección de vista dividida:</strong> si dos pares muestran checkpoints incompatibles para la misma secuencia, se registra una alerta y se suspende el par hasta revisión.</li>
+<li>Un par que falla recibe reintentos con espera exponencial; no bloquea al resto.</li>
+<li>Un registro privado puede seguir a uno público; el inverso solo ocurre con acuerdo explícito.</li>
+</ul>
+<h3 id="b-9">B.9 Enrutamiento y confusión de dependencias</h3>
+<p>Los clientes configuran explícitamente qué espacio de nombres resuelve en qué registro:</p>
+<pre class="toml"><code># ncp-registries.toml (cliente)
+[default]
+registry = &quot;https://registry.example.org&quot;
+
+[scopes]
+&quot;ncp:entity:co:*&quot;        = &quot;https://registry.example.org&quot;
+&quot;ncp:entity:co:business:hotel-*&quot; = &quot;https://registry.hotelgroup.example&quot;   # privado
+
+[policy]
+private_scopes_never_public = true
+pin_authority = true          # una entidad conocida solo se resuelve en su autoridad</code></pre>
+<p>Reglas:</p>
+<ul>
+<li>Un espacio de nombres asignado a un registro privado MUST NOT resolverse contra un registro público, ni siquiera como <em>fallback</em>.</li>
+<li>Con <code>pin_authority</code>, una entidad ya resuelta solo se acepta de su autoridad; una respuesta de otro registro se trata como conflicto.</li>
+<li>Los resultados de búsqueda indican siempre la autoridad de origen.</li>
+</ul>
+<h3 id="b-10">B.10 Política de confianza de la instancia</h3>
+<p>La instancia configura:</p>
+<ul>
+<li>Nivel mínimo para aparecer en búsqueda (<code>min_trust_level</code>).</li>
+<li>Perfiles de firma aceptados y mínimos por nivel T0–T4 (<a href="NCP-0013-signatures.html#a-7">A.7</a>).</li>
+<li>Reglas de listado (verificación de dominio, revisión humana opcional).</li>
+<li>Pares seguidos, con piso de confianza individual.</li>
+<li>Política de disputas y suspensión.</li>
+</ul>
+<p>Toda decisión de suspensión o retirada queda en la bitácora y en el registro de auditoría.</p>
+<h3 id="b-11">B.11 Visibilidad y control de acceso</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Rol</th>
+<th>Alcance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Anónimo</td>
+<td>Solo lectura, y solo en registros <code>public</code></td>
+</tr>
+<tr class="even">
+<td>Lector autenticado</td>
+<td>Lectura y búsqueda en registros <code>private</code>, con filtrado por pertenencia</td>
+</tr>
+<tr class="odd">
+<td><code>viewer</code> de una entidad</td>
+<td>Lectura de estados internos de esa entidad</td>
+</tr>
+<tr class="even">
+<td><code>publisher</code></td>
+<td>Publica manifiestos y key sets de esa entidad</td>
+</tr>
+<tr class="odd">
+<td><code>owner</code></td>
+<td>Lo anterior más delegación y retirada</td>
+</tr>
+<tr class="even">
+<td>Operador del registro</td>
+<td>Suspensión, política, pares</td>
+</tr>
+</tbody>
+</table>
+<p>La autenticación usa OIDC (el <code>sub</code> del JWT identifica al publisher). La federación entre registros privados SHOULD usar mTLS o tokens de servicio. <strong>El frontend nunca consulta la base de datos directamente:</strong> todo pasa por la API, que aplica estas reglas.</p>
+<h3 id="b-12">B.12 Arquitectura de referencia</h3>
+<pre class="text"><code> Apps / Agentes IA / Registry Web (Vue)
+                │  HTTPS
+                ▼
+        ┌───────────────────┐        ┌─────────────────────┐
+        │   registry-api    │───────►│  Supabase Postgres  │
+        │  (rdd, Rust)      │  sqlx  │  schema `registry`  │
+        └─────┬─────────┬───┘        └─────────────────────┘
+              │         │
+     workers  │         │ firma de atestaciones y checkpoints
+   (rdd-jobs) ▼         ▼
+ crawler/vencimiento   KMS/HSM
+ federación (pull)</code></pre>
+<ul>
+<li><strong>Backend:</strong> el framework <code>rdd</code> (Rust, Axum por defecto, DDD en cuatro capas por módulo). Módulos iniciales: <code>entities</code>, <code>manifests</code>, <code>keysets</code>, <code>federation</code>.</li>
+<li><strong>Base de datos:</strong> PostgreSQL gestionado por Supabase, con el adaptador <code>rdd-postgres</code>. Las migraciones SQL versionadas se aplican con <code>rdd migrate</code>. No se usa <code>supabase db push</code>.</li>
+<li><strong>Conexión:</strong> un backend persistente usa conexión <strong>directa</strong> (IPv6 o con el complemento IPv4) o el pooler compartido en <strong>modo sesión</strong>. El modo transacción no admite sentencias preparadas ni bloqueos de sesión, así que no se usa para <code>rdd migrate</code> ni para un servidor persistente (ADR-0002 del repositorio).</li>
+<li><strong>Frontend:</strong> el Registry Web (Vue 3 con TanStack: Query, Router y Table) se define después; la primera versión es una consola de lectura y publicación sobre la API.</li>
+<li><strong>Trabajos en segundo plano:</strong> vencimiento de manifiestos, verificación de dominio, <em>crawl</em> de manifiestos y sincronización con pares, con idempotencia (entrega al menos una vez).</li>
+<li><strong>Lecturas públicas:</strong> pueden servirse desde CDN, porque el contenido está firmado y un espejo no confiable no puede alterarlo sin romper la verificación.</li>
+<li><strong>Privilegios:</strong> <code>registry-api</code> se conecta con un rol propio de mínimo privilegio. Las tablas tienen RLS activado y sin acceso para los roles <code>anon</code> y <code>authenticated</code> de Supabase.</li>
+</ul>
+<h3 id="b-13">B.13 Seguridad y abuso</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Amenaza</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Negocios falsos y suplantación</td>
+<td>Niveles T0–T4, desafío de dominio, slugs reservados, similitud</td>
+</tr>
+<tr class="even">
+<td>Typosquatting</td>
+<td>Similitud trigram al registrar; revisión humana sobre un umbral</td>
+</tr>
+<tr class="odd">
+<td>Toma de cuenta de un publisher</td>
+<td>Delegación explícita, OIDC, registro de auditoría</td>
+</tr>
+<tr class="even">
+<td>SSRF en <em>crawl</em> y verificación de dominio</td>
+<td>Defensas de la <a href="NCP-0006-trust-identity.html#s-22">sección 22</a>; solo <code>https</code>; sin localhost, redes privadas ni endpoints de metadatos; límite de redirecciones</td>
+</tr>
+<tr class="odd">
+<td>Manifiestos enormes o spam</td>
+<td>Límites de tamaño, rate limit por publisher y por IP, cuotas por entidad</td>
+</tr>
+<tr class="even">
+<td>Rollback o equivocación</td>
+<td><code>sequence</code> monótono con restricción en base de datos</td>
+</tr>
+<tr class="odd">
+<td>Manipulación del historial</td>
+<td>Bitácora append-only encadenada y checkpoints firmados</td>
+</tr>
+<tr class="even">
+<td>Vista dividida entre registros</td>
+<td>Comparación de checkpoints y suspensión del par</td>
+</tr>
+<tr class="odd">
+<td>Fuga de datos privados</td>
+<td>Sin datos personales en manifiestos (11.4); filtrado por visibilidad</td>
+</tr>
+<tr class="even">
+<td>Claves comprometidas</td>
+<td><code>key.revoked</code> con prioridad en la federación; sticky <code>pq_required</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="b-14">B.14 Observabilidad</h3>
+<ul>
+<li>Métricas: publicaciones, verificaciones fallidas por código, latencia de resolución, retraso de federación por par, manifiestos próximos a vencer.</li>
+<li>Captura de errores con <code>rdd-catch</code> y trazas con <code>tracing</code>.</li>
+<li>Cada fallo de verificación guarda el código NCP y el digest, nunca el contenido sensible.</li>
+</ul>
+<h3 id="b-15">B.15 Conformidad del registro</h3>
+<p>Se añade el perfil de conformidad <strong><code>C2-REGISTRY</code></strong> (<a href="conformance.html#s-23">sección 23</a>). La suite, en <code>conformance/registry/</code>, cubre:</p>
+<ul>
+<li>Publicación idempotente por digest y rechazo de <code>sequence</code> repetido o menor.</li>
+<li>Verificación de firmas con los vectores de <a href="NCP-0013-signatures.html#a-16">A.16</a>.</li>
+<li>Vencimiento automático y salida del índice.</li>
+<li>Resolución con evidencia completa y <code>ETag</code> por digest.</li>
+<li>Búsqueda con filtros y ocultamiento de entidades no listadas.</li>
+<li>Federación: continuidad de la cadena de hashes, checkpoint inválido, par con vista dividida, revocación con prioridad.</li>
+<li>Colisión de identificadores entre registros (no se fusionan).</li>
+<li>Aislamiento de espacios privados frente a un registro público.</li>
+<li>Interoperabilidad: dos registros de pilas distintas se siguen mutuamente (criterio 2 y 3 de la <a href="roadmap.html#s-27">sección 27</a>).</li>
+</ul>
+<h3 id="b-16">B.16 Asuntos abiertos</h3>
+<ul>
+<li>Ratificación del modelo de identificadores y de la ventana de disputa (<a href="#b-4">B.4</a>).</li>
+<li>Formato definitivo del checkpoint y soporte opcional de pruebas de inclusión estilo Merkle.</li>
+<li>Mecanismo de descubrimiento de pares y de intercambio inicial de claves entre registros.</li>
+<li>Política de suspensión y apelación entre operadores.</li>
+<li>Protocolo de consulta con filtrado por pertenencia en registros privados federados.</li>
+<li>Límites definitivos de tamaño, cuotas y <em>rate limits</em>.</li>
+<li>Modelo de costos y sostenibilidad de un registro público.</li>
+</ul>
+<div class="pager"><span>← <a href="NCP-0003-manifest.html">NCP-0003 Manifest Specification</a></span><span><a href="NCP-0005-commerce-lifecycle.html">NCP-0005 Commerce Lifecycle</a> →</span></div>
+<footer>NEXORA — Commerce without borders. Borrador experimental; no es un estándar ratificado. Actualizado 2026-12-13. Generado desde <code>spec/</code>.</footer>
+</main>
+<aside class="toc" aria-label="En esta página"><h4>En esta página</h4><ul><li class="l2"><a href="#s-12">12. Descubrimiento federado</a></li><li class="l3"><a href="#s-12-1">12.1 Consistencia</a></li><li class="l3"><a href="#s-12-2">12.2 Confianza entre registros</a></li><li class="l3"><a href="#s-12-3">12.3 Firmas, claves y procedencia</a></li><li class="l3"><a href="#s-12-4">12.4 Registry de referencia</a></li><li class="l2"><a href="#annex-b">Anexo B — Registry y descubrimiento federado (NCP-0004)</a></li><li class="l3"><a href="#b-1">B.1 Definición y alcance</a></li><li class="l3"><a href="#b-2">B.2 Un producto, dos ejes de configuración</a></li><li class="l3"><a href="#b-3">B.3 Modelo conceptual</a></li><li class="l3"><a href="#b-4">B.4 Identificadores y namespaces (propuesta)</a></li><li class="l3"><a href="#b-5">B.5 Ciclo de vida</a></li><li class="l3"><a href="#b-6">B.6 APIs</a></li><li class="l3"><a href="#b-7">B.7 Publicación de un manifiesto</a></li><li class="l3"><a href="#b-8">B.8 Federación</a></li><li class="l3"><a href="#b-9">B.9 Enrutamiento y confusión de dependencias</a></li><li class="l3"><a href="#b-10">B.10 Política de confianza de la instancia</a></li><li class="l3"><a href="#b-11">B.11 Visibilidad y control de acceso</a></li><li class="l3"><a href="#b-12">B.12 Arquitectura de referencia</a></li><li class="l3"><a href="#b-13">B.13 Seguridad y abuso</a></li><li class="l3"><a href="#b-14">B.14 Observabilidad</a></li><li class="l3"><a href="#b-15">B.15 Conformidad del registro</a></li><li class="l3"><a href="#b-16">B.16 Asuntos abiertos</a></li></ul></aside>
+</div>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexora.example/schemas/manifest/manifest.schema.json",
+  "title": "NCP Manifest",
+  "description": "Manifiesto de una entidad (sección 11.3 y Anexo A). Esquema inicial: los campos de capacidades y ofertas se refinarán en NCP-0003.",
+  "type": "object",
+  "required": ["protocol", "manifest", "identity", "profiles", "trust", "signatures"],
+  "properties": {
+    "protocol": {
+      "type": "object", "required": ["name", "version"], "additionalProperties": false,
+      "properties": { "name": { "const": "ncp" }, "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" } }
+    },
+    "manifest": {
+      "type": "object", "required": ["version", "sequence", "updated_at", "expires_at"], "additionalProperties": false,
+      "properties": {
+        "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "sequence": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+        "updated_at": { "$ref": "../core/common.schema.json#/$defs/timestamp" },
+        "expires_at": { "$ref": "../core/common.schema.json#/$defs/timestamp" }
+      }
+    },
+    "identity": {
+      "type": "object", "required": ["id", "type", "name", "jurisdiction"],
+      "properties": {
+        "id": { "$ref": "../core/common.schema.json#/$defs/entityId" },
+        "type": { "enum": ["business", "individual", "organization"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "jurisdiction": { "type": "string", "pattern": "^[A-Z]{2}$" },
+        "domains": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9.-]+\\.[a-z]{2,}$" } }
+      }
+    },
+    "business": { "type": "object", "properties": { "description": { "type": "string" } } },
+    "profiles": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+    "capabilities": { "type": "array", "items": { "$ref": "capability.schema.json" } },
+    "offerings": { "type": "array", "items": { "$ref": "offering.schema.json" } },
+    "localization": {
+      "type": "object",
+      "properties": {
+        "languages": { "type": "array", "items": { "type": "string" } },
+        "currencies": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+      }
+    },
+    "payment_methods": { "type": "array", "items": { "$ref": "payment-method.schema.json" } },
+    "policies": { "type": "object", "additionalProperties": { "$ref": "policy.schema.json" } },
+    "trust": {
+      "type": "object", "required": ["signature_policy"],
+      "properties": { "signature_policy": { "$ref": "../signature/signature-policy.schema.json" } }
+    },
+    "signatures": {
+      "type": "array", "maxItems": 8, "minItems": 1,
+      "items": { "$ref": "../signature/signature-entry.schema.json" }
+    }
+  }
+}

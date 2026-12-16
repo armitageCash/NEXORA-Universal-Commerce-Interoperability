@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stack, hoja de ruta y estado · NEXORA NCP</title>
+<meta name="description" content="Stack de referencia, roadmap, criterios de salida de la 0.1.0, estructura del repositorio y pendientes.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="Navegación"><a class="brand" href="index.html">NEXORA<small>Nexora Commerce Protocol · v0.1.0 draft</small></a>
+<input id="q" type="search" placeholder="Buscar en la especificación…" aria-label="Buscar" autocomplete="off"><ul id="results"></ul>
+<h4>Inicio</h4><ul><li><a href="index.html">Resumen</a></li><li><a href="spec.html">Documento completo</a></li></ul>
+<h4>RFC</h4><ul><li><a href="NCP-0000-overview.html"><span>0000</span>Visión, principios y arquitectura</a></li><li><a href="NCP-0001-core.html"><span>0001</span>Core Protocol</a></li><li><a href="NCP-0002-entity-capability.html"><span>0002</span>Entity &amp; Capability Model</a></li><li><a href="NCP-0003-manifest.html"><span>0003</span>Manifest Specification</a></li><li><a href="NCP-0004-registry.html"><span>0004</span>Registry &amp; Federated Discovery</a></li><li><a href="NCP-0005-commerce-lifecycle.html"><span>0005</span>Commerce Lifecycle</a></li><li><a href="NCP-0006-trust-identity.html"><span>0006</span>Trust &amp; Identity</a></li><li><a href="NCP-0007-payment-interface.html"><span>0007</span>Payment Interface</a></li><li><a href="NCP-0008-bookable.html"><span>0008</span>Bookable Profile</a></li><li><a href="NCP-0009-payable.html"><span>0009</span>Payable Profile</a></li><li><a href="NCP-0010-mcp-binding.html"><span>0010</span>MCP Binding</a></li><li><a href="NCP-0011-events.html"><span>0011</span>Events &amp; Webhooks</a></li><li><a href="NCP-0012-cross-border.html"><span>0012</span>Cross-border Commerce</a></li><li><a href="NCP-0013-signatures.html"><span>0013</span>Signatures &amp; Cryptographic Agility</a></li></ul>
+<h4>Proceso</h4><ul><li><a href="conformance.html">Conformidad</a></li><li><a href="governance.html">Gobernanza abierta</a></li><li><a href="roadmap.html" aria-current="page">Stack, hoja de ruta y estado</a></li></ul></nav>
+<main id="top"><span class="pill">Proceso</span><h1 style="margin-top:.5rem">Stack, hoja de ruta y estado</h1><div class="meta">
+<div><b>Categoría</b>Proceso</div><div><b>Estado</b>Draft / Experimental</div>
+<div><b>Versión</b>0.1.0</div><div><b>Actualizado</b>2026-12-13</div>
+<div><b>Depende de</b>—</div><div><b>Origen</b>Documento fundacional: §25, §26, §27, §28, §29, §30, §31</div></div>
+<p class="notice">Borrador experimental. Las referencias «sección N» y «Anexo X» remiten al documento fundacional y enlazan a la RFC que contiene cada una.</p><h2 id="s-25">25. Stack de referencia</h2>
+<p>El stack de referencia facilita una primera implementación, pero no es obligatorio.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Componente</th>
+<th style="text-align: left;">Opción de referencia</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Core Gateway</td>
+<td style="text-align: left;">Rust</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SDK</td>
+<td style="text-align: left;">TypeScript y Python; Rust opcional</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Contracts</td>
+<td style="text-align: left;">JSON Schema</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Manifest</td>
+<td style="text-align: left;">JSON / YAML</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">HTTP / JSON</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">MCP Server</td>
+<td style="text-align: left;">TypeScript</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Registry</td>
+<td style="text-align: left;">rdd (Rust) + PostgreSQL (Supabase)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Registry UI</td>
+<td style="text-align: left;">Vue 3 + TanStack (provisional)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Search</td>
+<td style="text-align: left;">PostgreSQL más índice especializado</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Events</td>
+<td style="text-align: left;">Webhooks</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Identity</td>
+<td style="text-align: left;">OAuth / OIDC</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Credentials</td>
+<td style="text-align: left;">W3C Verifiable Credentials</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Signatures</td>
+<td style="text-align: left;">JWS + JCS; Ed25519 + ML-DSA-65 (híbrido)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Payments</td>
+<td style="text-align: left;">Adaptadores PSP</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Testing</td>
+<td style="text-align: left;">Conformance Suite</td>
+</tr>
+</tbody>
+</table>
+<p>No se requiere P2P ni consenso distribuido para la primera versión. La federación de registros independientes es suficiente para comenzar. P2P podría incorporarse más adelante como mecanismo opcional de transporte o distribución.</p>
+<h2 id="s-26">26. Roadmap</h2>
+<h3 id="fase-1-protocol-foundation">Fase 1 — Protocol Foundation</h3>
+<ul>
+<li>NCP-0001 Core Protocol.</li>
+<li>NCP-0002 Entity &amp; Capability Model.</li>
+<li>NCP-0003 Manifest Specification.</li>
+<li>NCP-0013 Signatures &amp; Cryptographic Agility (borrador, <a href="NCP-0013-signatures.html#annex-a">Anexo A</a>).</li>
+<li>JSON Schemas iniciales.</li>
+<li>Gobernanza y repositorio público.</li>
+</ul>
+<h3 id="fase-2-commerce-interoperability">Fase 2 — Commerce Interoperability</h3>
+<ul>
+<li>Perfiles BOOKABLE y PAYABLE.</li>
+<li>Commerce Lifecycle.</li>
+<li>SDK inicial.</li>
+<li>Business Adapter de referencia.</li>
+<li>Pruebas entre implementaciones.</li>
+</ul>
+<h3 id="fase-3-global-discovery">Fase 3 — Global Discovery</h3>
+<ul>
+<li>Registries independientes (<a href="NCP-0004-registry.html#annex-b">Anexo B</a>).</li>
+<li>Federación.</li>
+<li>Trust Profile.</li>
+<li>Manifiestos firmados (clásicos, híbridos y PQC).</li>
+<li>Discovery API.</li>
+</ul>
+<h3 id="fase-4-commercial-execution">Fase 4 — Commercial Execution</h3>
+<ul>
+<li>Payment Interface.</li>
+<li>MCP Binding.</li>
+<li>Events &amp; Webhooks.</li>
+<li>Conformance Suite.</li>
+</ul>
+<h3 id="fase-5-internationalization">Fase 5 — Internationalization</h3>
+<ul>
+<li>Perfil inicial Colombia.</li>
+<li>Perfiles México, Estados Unidos, Unión Europea y Brasil.</li>
+<li>Reglas jurisdiccionales extensibles.</li>
+<li>Pruebas cross-border.</li>
+</ul>
+<h2 id="s-27">27. Criterios de salida para NCP 0.1.0 implementable</h2>
+<p>La versión experimental debe demostrar:</p>
+<ol type="1">
+<li>Manifiestos BOOKABLE y PAYABLE válidos.</li>
+<li>Dos registros independientes.</li>
+<li>Descubrimiento entre registros.</li>
+<li>Verificación de firmas: manifiestos firmados con Ed25519 y con perfil híbrido Ed25519 + ML-DSA-65, verificados por al menos dos stacks distintos, incluyendo casos de manipulación, downgrade y rollback.</li>
+<li>Consulta de disponibilidad.</li>
+<li>Solicitud de reserva.</li>
+<li>Creación de una obligación o intención de pago.</li>
+<li>Confirmación simulada de PSP en entorno de pruebas.</li>
+<li>Confirmación comercial por parte del negocio.</li>
+<li>Reintentos e idempotencia.</li>
+<li>Manejo de expiraciones.</li>
+<li>Rechazo de operaciones no autorizadas.</li>
+<li>Pruebas de eventos duplicados y fuera de orden.</li>
+<li>Interoperabilidad entre al menos dos stacks distintos.</li>
+</ol>
+<p>El primer logro técnico debe ser que un desarrollador pueda levantar un backend en cualquier lenguaje, publicar un manifiesto y permitir que una aplicación desconocida descubra sus capacidades sin una integración particular.</p>
+<h2 id="s-28">28. Estructura del repositorio (monorepo)</h2>
+<p>El repositorio es un monorepo con un workspace de Cargo (Rust) y uno de pnpm (TypeScript). El backend usa el framework <code>rdd</code>; la base de datos es PostgreSQL gestionado por Supabase; el frontend del Registry (Vue 3 con TanStack) se define más adelante y su primera versión es provisional.</p>
+<pre class="text"><code>nexora/
+├── README.md
+├── Cargo.toml                 # workspace Rust
+├── package.json               # workspace pnpm
+├── pnpm-workspace.yaml
+├── Makefile
+├── LICENSES/
+├── CONTRIBUTING.md  CODE_OF_CONDUCT.md  SECURITY.md
+├── spec/                      # documento fundacional (fuente de las RFC)
+├── rfcs/                      # NCP-0000 … NCP-0013 (vista derivada)
+├── adr/                       # decisiones de arquitectura del repositorio
+├── docs/                      # sitio de GitHub Pages (generado)
+├── schemas/                   # JSON Schemas normativos
+├── conformance/               # vectores y pruebas de conformidad
+├── examples/                  # manifiestos y key sets de ejemplo
+├── governance/
+├── apps/
+│   ├── registry-api/          # backend: rdd (Rust), DDD en cuatro capas
+│   └── registry-web/          # frontend: Vue 3 + TanStack (provisional)
+├── crates/                    # librerías Rust compartidas
+│   ├── ncp-core/  ncp-canon/  ncp-sign/  ncp-verify/  ncp-cli/
+├── packages/                  # librerías TypeScript compartidas
+│   ├── ncp-schemas/  ncp-sdk-ts/  registry-client/
+├── supabase/                  # configuración y datos de semilla (sin migraciones)
+├── infra/                     # Docker y variables de entorno
+├── scripts/                   # init, build del sitio, utilidades
+└── .github/workflows/</code></pre>
+<p>Las migraciones SQL viven solo en <code>apps/registry-api/migrations/</code> y se aplican con <code>rdd migrate</code>. El directorio <code>supabase/</code> no contiene migraciones, para evitar dos fuentes de verdad.</p>
+<h2 id="s-29">29. Orden recomendado de implementación</h2>
+<p>No comenzar por el MCP Server ni por un Payment Gateway completo. El orden recomendado es:</p>
+<ol type="1">
+<li>NCP JSON Schemas.</li>
+<li>NCP Manifest Validator, incluida la canonicalización JCS y la verificación de firmas (<a href="NCP-0013-signatures.html#annex-a">Anexo A</a>).</li>
+<li>Entity Registry.</li>
+<li>Discovery API.</li>
+<li>Perfiles BOOKABLE y PAYABLE.</li>
+<li>Commerce Lifecycle.</li>
+<li>MCP Binding.</li>
+<li>Payment Interface.</li>
+<li>Federation y Conformance Suite ampliadas.</li>
+</ol>
+<p>Este orden prioriza el núcleo interoperable antes de añadir integraciones de ejecución.</p>
+<h2 id="s-30">30. Paquete de RFC propuesto</h2>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">RFC</th>
+<th style="text-align: left;">Título</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">NCP-0001</td>
+<td style="text-align: left;">Core Protocol</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">NCP-0002</td>
+<td style="text-align: left;">Entity &amp; Capability Model</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">NCP-0003</td>
+<td style="text-align: left;">Manifest Specification</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">NCP-0004</td>
+<td style="text-align: left;">Registry &amp; Federated Discovery</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">NCP-0005</td>
+<td style="text-align: left;">Commerce Lifecycle</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">NCP-0006</td>
+<td style="text-align: left;">Trust &amp; Identity</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">NCP-0007</td>
+<td style="text-align: left;">Payment Interface</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">NCP-0008</td>
+<td style="text-align: left;">Bookable Profile</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">NCP-0009</td>
+<td style="text-align: left;">Payable Profile</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">NCP-0010</td>
+<td style="text-align: left;">MCP Binding</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">NCP-0011</td>
+<td style="text-align: left;">Events &amp; Webhooks</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">NCP-0012</td>
+<td style="text-align: left;">Cross-border Commerce</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">NCP-0013</td>
+<td style="text-align: left;">Signatures &amp; Cryptographic Agility</td>
+</tr>
+</tbody>
+</table>
+<h2 id="s-31">31. Estado y asuntos pendientes</h2>
+<p>Este documento consolida la visión y las decisiones arquitectónicas iniciales. <strong>No es todavía un estándar ratificado ni una especificación lista para producción.</strong></p>
+<p>Antes de declarar estable NCP 0.1.0 se deben completar, como mínimo:</p>
+<ul>
+<li>Esquemas normativos completos con validaciones.</li>
+<li>Semántica exacta de cada operación y transición de estado.</li>
+<li>Modelo definitivo de identificadores.</li>
+<li>Formato de firma y rotación de claves (borrador en el <a href="NCP-0013-signatures.html#annex-a">Anexo A</a>; falta ratificación).</li>
+<li>Registro final de algoritmos PQC, perfiles <code>SIG-*</code> y calendario de transición (<a href="NCP-0013-signatures.html#a-14">Anexo A.14</a> y <a href="NCP-0013-signatures.html#a-18">A.18</a>).</li>
+<li>Modelo de autorización y delegación.</li>
+<li>Reglas de federación, revocación y procedencia.</li>
+<li>Contratos HTTP y errores normalizados.</li>
+<li>Perfiles de seguridad para MCP.</li>
+<li>Mapeo de estados por PSP.</li>
+<li>Perfiles jurisdiccionales y revisión legal.</li>
+<li>Pruebas de interoperabilidad independientes.</li>
+</ul>
+<p>La prioridad es mantener el protocolo pequeño, claro y verificable. Las extensiones deben añadirse cuando exista un caso interoperable concreto y no por anticipar todas las necesidades de cada industria.</p>
+<div class="pager"><span>← <a href="governance.html">Gobernanza abierta</a></span><span></span></div>
+<footer>NEXORA — Commerce without borders. Borrador experimental; no es un estándar ratificado. Actualizado 2026-12-13. Generado desde <code>spec/</code>.</footer>
+</main>
+<aside class="toc" aria-label="En esta página"><h4>En esta página</h4><ul><li class="l2"><a href="#s-25">25. Stack de referencia</a></li><li class="l2"><a href="#s-26">26. Roadmap</a></li><li class="l3"><a href="#fase-1-protocol-foundation">Fase 1 — Protocol Foundation</a></li><li class="l3"><a href="#fase-2-commerce-interoperability">Fase 2 — Commerce Interoperability</a></li><li class="l3"><a href="#fase-3-global-discovery">Fase 3 — Global Discovery</a></li><li class="l3"><a href="#fase-4-commercial-execution">Fase 4 — Commercial Execution</a></li><li class="l3"><a href="#fase-5-internationalization">Fase 5 — Internationalization</a></li><li class="l2"><a href="#s-27">27. Criterios de salida para NCP 0.1.0 implementable</a></li><li class="l2"><a href="#s-28">28. Estructura del repositorio (monorepo)</a></li><li class="l2"><a href="#s-29">29. Orden recomendado de implementación</a></li><li class="l2"><a href="#s-30">30. Paquete de RFC propuesto</a></li><li class="l2"><a href="#s-31">31. Estado y asuntos pendientes</a></li></ul></aside>
+</div>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexora.example/schemas/core/common.schema.json",
+  "title": "NCP common definitions",
+  "description": "Definiciones compartidas. Los dominios nexora.example son marcadores hasta fijar la ubicación definitiva de los esquemas.",
+  "$defs": {
+    "entityId": { "type": "string", "pattern": "^ncp:entity:[a-z]{2}:(business|individual|organization):[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 80 },
+    "keyId": { "type": "string", "pattern": "^ncp:key:sha256:[A-Za-z0-9_-]{43}$" },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "timestamp": { "type": "string", "format": "date-time", "pattern": "Z$" },
+    "base64url": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
+    "trustLevel": { "type": "integer", "minimum": 0, "maximum": 4 }
+  }
+}

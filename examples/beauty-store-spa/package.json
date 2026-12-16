@@ -1,0 +1,14 @@
+{
+  "name": "@nexora/example-beauty-store-spa",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Demo didáctica NCP: tienda de belleza (PAYABLE) + SPA (BOOKABLE) con backend Node.js",
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node --check server.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

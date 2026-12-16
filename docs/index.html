@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inicio · NEXORA NCP</title>
+<meta name="description" content="NEXORA — Universal Commerce Interoperability. Especificación NCP 0.1.0 en RFC.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="Navegación"><a class="brand" href="index.html">NEXORA<small>Nexora Commerce Protocol · v0.1.0 draft</small></a>
+<input id="q" type="search" placeholder="Buscar en la especificación…" aria-label="Buscar" autocomplete="off"><ul id="results"></ul>
+<h4>Inicio</h4><ul><li><a href="index.html" aria-current="page">Resumen</a></li><li><a href="spec.html">Documento completo</a></li></ul>
+<h4>RFC</h4><ul><li><a href="NCP-0000-overview.html"><span>0000</span>Visión, principios y arquitectura</a></li><li><a href="NCP-0001-core.html"><span>0001</span>Core Protocol</a></li><li><a href="NCP-0002-entity-capability.html"><span>0002</span>Entity &amp; Capability Model</a></li><li><a href="NCP-0003-manifest.html"><span>0003</span>Manifest Specification</a></li><li><a href="NCP-0004-registry.html"><span>0004</span>Registry &amp; Federated Discovery</a></li><li><a href="NCP-0005-commerce-lifecycle.html"><span>0005</span>Commerce Lifecycle</a></li><li><a href="NCP-0006-trust-identity.html"><span>0006</span>Trust &amp; Identity</a></li><li><a href="NCP-0007-payment-interface.html"><span>0007</span>Payment Interface</a></li><li><a href="NCP-0008-bookable.html"><span>0008</span>Bookable Profile</a></li><li><a href="NCP-0009-payable.html"><span>0009</span>Payable Profile</a></li><li><a href="NCP-0010-mcp-binding.html"><span>0010</span>MCP Binding</a></li><li><a href="NCP-0011-events.html"><span>0011</span>Events &amp; Webhooks</a></li><li><a href="NCP-0012-cross-border.html"><span>0012</span>Cross-border Commerce</a></li><li><a href="NCP-0013-signatures.html"><span>0013</span>Signatures &amp; Cryptographic Agility</a></li></ul>
+<h4>Proceso</h4><ul><li><a href="conformance.html">Conformidad</a></li><li><a href="governance.html">Gobernanza abierta</a></li><li><a href="roadmap.html">Stack, hoja de ruta y estado</a></li></ul></nav>
+<main id="top"><div class="hero"><span class="pill">NCP 0.1.0 · Draft / Experimental</span>
+<h1 style="font-size:2.6rem;margin-top:.6rem">NEXORA</h1>
+<p class="lead">Infraestructura abierta de interoperabilidad comercial. Un protocolo, todos los negocios, todos los mercados.</p>
+<div class="cta"><a class="btn primary" href="NCP-0000-overview.html">Empezar por la visión</a><a class="btn" href="spec.html">Documento completo</a></div></div>
+<p class="notice">Este sitio presenta una especificación en borrador. <b>No es un estándar ratificado</b> ni está lista para producción (sección 31).</p>
+<h2 id="rfcs" style="border-top:0">RFC</h2><table class="rfc-table"><thead><tr><th>RFC</th><th>Título</th><th>Categoría</th><th>Resumen</th></tr></thead><tbody><tr><td><a href="NCP-0000-overview.html">NCP-0000</a></td><td><a href="NCP-0000-overview.html">Visión, principios y arquitectura</a></td><td>Informational</td><td>Qué es y qué no es NEXORA, principios fundacionales, decisiones confirmadas y arquitectura lógica.</td></tr><tr><td><a href="NCP-0001-core.html">NCP-0001</a></td><td><a href="NCP-0001-core.html">Core Protocol</a></td><td>Standards Track</td><td>Identificadores, operaciones y semántica común, catálogo de capacidades y estándares reutilizados.</td></tr><tr><td><a href="NCP-0002-entity-capability.html">NCP-0002</a></td><td><a href="NCP-0002-entity-capability.html">Entity &amp; Capability Model</a></td><td>Standards Track</td><td>Entidades, actores, capacidades, ofertas y perfiles comerciales.</td></tr><tr><td><a href="NCP-0003-manifest.html">NCP-0003</a></td><td><a href="NCP-0003-manifest.html">Manifest Specification</a></td><td>Standards Track</td><td>Declaración machine-readable de una entidad: formato JSON/YAML, estructura y reglas de publicación.</td></tr><tr><td><a href="NCP-0004-registry.html">NCP-0004</a></td><td><a href="NCP-0004-registry.html">Registry &amp; Federated Discovery</a></td><td>Standards Track</td><td>Registros públicos y privados, modelo de datos, APIs, ciclo de vida, federación y enrutamiento.</td></tr><tr><td><a href="NCP-0005-commerce-lifecycle.html">NCP-0005</a></td><td><a href="NCP-0005-commerce-lifecycle.html">Commerce Lifecycle</a></td><td>Standards Track</td><td>Estados universales, autoridad por tipo de hecho y operaciones de larga duración.</td></tr><tr><td><a href="NCP-0006-trust-identity.html">NCP-0006</a></td><td><a href="NCP-0006-trust-identity.html">Trust &amp; Identity</a></td><td>Standards Track</td><td>Niveles de confianza T0–T4, trust profile, autorización y modelo de amenazas.</td></tr><tr><td><a href="NCP-0007-payment-interface.html">NCP-0007</a></td><td><a href="NCP-0007-payment-interface.html">Payment Interface</a></td><td>Standards Track</td><td>Contrato común con proveedores de pago: intención de pago, estados y reglas de seguridad.</td></tr><tr><td><a href="NCP-0008-bookable.html">NCP-0008</a></td><td><a href="NCP-0008-bookable.html">Bookable Profile</a></td><td>Standards Track</td><td>Perfil para recursos que requieren disponibilidad, retención y reserva.</td></tr><tr><td><a href="NCP-0009-payable.html">NCP-0009</a></td><td><a href="NCP-0009-payable.html">Payable Profile</a></td><td>Standards Track</td><td>Perfil para bienes, servicios y obligaciones que se cotizan, ordenan o pagan.</td></tr><tr><td><a href="NCP-0010-mcp-binding.html">NCP-0010</a></td><td><a href="NCP-0010-mcp-binding.html">MCP Binding</a></td><td>Standards Track</td><td>Exposición de capacidades a agentes mediante MCP y niveles de riesgo R0–R4.</td></tr><tr><td><a href="NCP-0011-events.html">NCP-0011</a></td><td><a href="NCP-0011-events.html">Events &amp; Webhooks</a></td><td>Standards Track</td><td>Catálogo y envelope de eventos, entrega al menos una vez y orden por agregado.</td></tr><tr><td><a href="NCP-0012-cross-border.html">NCP-0012</a></td><td><a href="NCP-0012-cross-border.html">Cross-border Commerce</a></td><td>Standards Track</td><td>Datos transfronterizos y perfiles jurisdiccionales extensibles.</td></tr><tr><td><a href="NCP-0013-signatures.html">NCP-0013</a></td><td><a href="NCP-0013-signatures.html">Signatures &amp; Cryptographic Agility</a></td><td>Standards Track</td><td>Emisión y verificación de firmas sobre JSON/YAML con algoritmos clásicos, post-cuánticos e híbridos.</td></tr></tbody></table>
+<h2 id="proceso">Documentos de proceso</h2><table class="rfc-table"><thead><tr><th>RFC</th><th>Título</th><th>Categoría</th><th>Resumen</th></tr></thead><tbody><tr><td>—</td><td><a href="conformance.html">Conformidad</a></td><td>Proceso</td><td>Niveles y perfiles de conformidad y prueba fundamental de interoperabilidad.</td></tr><tr><td>—</td><td><a href="governance.html">Gobernanza abierta</a></td><td>Proceso</td><td>Estructura institucional propuesta, proceso abierto de RFC y licencias.</td></tr><tr><td>—</td><td><a href="roadmap.html">Stack, hoja de ruta y estado</a></td><td>Proceso</td><td>Stack de referencia, roadmap, criterios de salida de la 0.1.0, estructura del repositorio y pendientes.</td></tr></tbody></table>
+<h2 id="resumen">Resumen del documento</h2><blockquote>
+<p><strong>Tagline:</strong> Commerce without borders.<br />
+<strong>Descriptor:</strong> The Open Infrastructure for Global Commerce<br />
+<strong>Principle:</strong> One protocol. Every business. Every market.</p>
+</blockquote>
+<p><strong>Documento:</strong> Visión, arquitectura y especificación fundacional<br />
+<strong>Protocolo:</strong> NCP — Nexora Commerce Protocol<br />
+<strong>Versión:</strong> 0.1.0<br />
+<strong>Estado:</strong> Draft / Experimental<br />
+<strong>Revisión:</strong> r3 (2026-12-13) — añade firmas pre y post cuánticas (NCP-0013, Anexo A), Registry y federación (NCP-0004, Anexo B) y monorepo de referencia (sección 28)<br />
+<strong>Alcance:</strong> Global, con despliegue inicial previsto en Colombia<br />
+<strong>Representación:</strong> JSON (canónica) y YAML (alternativa de autoría)<br />
+<strong>Interfaces iniciales:</strong> HTTP/JSON y MCP</p>
+
+<h2 id="estructura">Cómo está organizada</h2>
+<p>El <a href="spec.html">documento fundacional</a> es la fuente. Este sitio y el directorio <code>rfcs/</code> del repositorio son vistas derivadas: cada RFC agrupa las secciones que le corresponden, con las referencias cruzadas enlazadas. El Anexo A es <a href="NCP-0013-signatures.html">NCP-0013</a> (firmas) y el Anexo B forma parte de <a href="NCP-0004-registry.html">NCP-0004</a> (Registry).</p>
+<footer>NEXORA — Commerce without borders. Borrador experimental; no es un estándar ratificado. Actualizado 2026-12-13. Generado desde <code>spec/</code>.</footer>
+</main>
+<aside class="toc" aria-label="En esta página"></aside>
+</div>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

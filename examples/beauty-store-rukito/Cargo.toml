@@ -1,0 +1,24 @@
+# ≈ package.json + tsconfig.json (§5). El MSRV lo fija `rust-version`;
+# `rust-toolchain.toml` solo declara el perfil.
+[workspace]
+
+[package]
+name = "beauty-store-rukito"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94"
+description = "Demo NCP Beauty Store con Rukito (rdd)."
+publish = false
+
+[dependencies]
+# RA-013: el proyecto depende de la fachada, nunca de `rdd-core`.
+rdd = { package = "rdd-framework", git = "https://github.com/jhonwick20262027-boop/rukito" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# El id del agregado es un UUID (§7.2); `serde` lo serializa como texto.
+uuid = { version = "1", features = ["v4", "serde"] }
+
+[dev-dependencies]
+bytes = "1"
+http = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

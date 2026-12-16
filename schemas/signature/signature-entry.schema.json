@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexora.example/schemas/signature/signature-entry.schema.json",
+  "title": "NCP Signature Entry",
+  "description": "Elemento de signatures[]: JWS con payload separado (Anexo A.5).",
+  "type": "object",
+  "required": ["protected", "signature"],
+  "additionalProperties": false,
+  "properties": {
+    "protected": { "type": "string", "$ref": "../core/common.schema.json#/$defs/base64url", "maxLength": 4096 },
+    "signature": { "type": "string", "$ref": "../core/common.schema.json#/$defs/base64url", "maxLength": 131072 }
+  }
+}

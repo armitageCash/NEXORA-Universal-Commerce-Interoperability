@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexora.example/schemas/manifest/offering.schema.json",
+  "title": "NCP Offering",
+  "description": "Oferta/bien/servicio/recurso publicado por una entidad (NCP-0002). Cubre casos comunes de catálogo, reserva y venta.",
+  "type": "object",
+  "required": ["id", "name", "type"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "type": { "type": "string", "enum": ["product", "service", "resource"] },
+    "description": { "type": "string", "maxLength": 1000 },
+    "price": {
+      "type": "object",
+      "properties": {
+        "amount": { "type": "number", "minimum": 0 },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "unit": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["amount", "currency"],
+      "additionalProperties": true
+    },
+    "duration": {
+      "description": "Duración del servicio/recurso cuando aplique.",
+      "oneOf": [
+        { "type": "string", "minLength": 1, "maxLength": 40 },
+        {
+          "type": "object",
+          "properties": {
+            "value": { "type": "integer", "minimum": 1 },
+            "unit": { "type": "string", "enum": ["minute", "hour", "day"] }
+          },
+          "required": ["value", "unit"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "description": { "type": "string", "maxLength": 500 },
+          "price": { "$ref": "#/properties/price" },
+          "attributes": { "type": "object", "additionalProperties": true },
+          "availability": { "type": "object", "additionalProperties": true }
+        },
+        "additionalProperties": true
+      },
+      "uniqueItems": false
+    },
+    "attributes": {
+      "type": "object",
+      "description": "Atributos libres del producto/servicio (talla, color, skin_type, etc.).",
+      "additionalProperties": true
+    },
+    "availability": {
+      "type": "object",
+      "description": "Disponibilidad publicada.",
+      "properties": {
+        "mode": { "type": "string", "minLength": 1 },
+        "quantity": { "type": "integer", "minimum": 0 },
+        "timezone": { "type": "string" },
+        "schedule": { "type": "object", "additionalProperties": true }
+      },
+      "additionalProperties": true
+    },
+    "booking": {
+      "type": "object",
+      "description": "Requisitos de reserva cuando aplique.",
+      "properties": {
+        "requires_reservation": { "type": "boolean" },
+        "advance_notice_hours": { "type": "integer", "minimum": 0 },
+        "slot_minutes": { "type": "integer", "minimum": 1 },
+        "min_party_size": { "type": "integer", "minimum": 1 },
+        "max_party_size": { "type": "integer", "minimum": 1 },
+        "cancellation_policy_ref": { "type": "string", "minLength": 1 },
+        "deposit_policy_ref": { "type": "string", "minLength": 1 },
+        "no_show_policy_ref": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": true
+    },
+    "capability_ids": {
+      "type": "array",
+      "description": "IDs de capacidades NCP relacionadas con esta oferta.",
+      "items": { "type": "string", "minLength": 1, "maxLength": 200 },
+      "uniqueItems": true
+    },
+    "resource_ids": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    }
+  },
+  "additionalProperties": true
+}

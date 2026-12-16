@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexora.example/schemas/manifest/capability.schema.json",
+  "title": "NCP Capability",
+  "description": "Capacidad declarada por una entidad (NCP-0002). Esquema mínimo: valida forma base y deja espacio para extensiones del borrador.",
+  "type": "object",
+  "required": ["id", "version", "operation"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "version": { "type": "string", "minLength": 1, "maxLength": 32 },
+    "operation": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "description": { "type": "string", "maxLength": 500 },
+    "endpoint": { "type": "string", "format": "uri" },
+    "input_schema": {
+      "description": "Esquema de entrada (JSON Schema embebido o referencia). Forma libre en borrador."
+    },
+    "output_schema": {
+      "description": "Esquema de salida (JSON Schema embebido o referencia). Forma libre en borrador."
+    },
+    "authorization": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "execution_authority": { "type": "string", "enum": ["entity", "provider", "hybrid"] }
+  },
+  "additionalProperties": true
+}

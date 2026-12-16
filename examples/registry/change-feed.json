@@ -1,0 +1,18 @@
+[
+  {
+    "seq": 1,
+    "kind": "manifest.updated",
+    "ncp_id": "ncp:entity:co:business:hotel-caribe",
+    "ref_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "entry_hash": "8e85889cbe15b104d3503aae0aec4c99ebbf4e4c0c97f7eff772ffdd7a243ee0"
+  },
+  {
+    "seq": 2,
+    "kind": "key.revoked",
+    "ncp_id": "ncp:entity:co:business:hotel-caribe",
+    "ref_digest": null,
+    "prev_hash": "8e85889cbe15b104d3503aae0aec4c99ebbf4e4c0c97f7eff772ffdd7a243ee0",
+    "entry_hash": "8317219d13c66f46c99a06b7fcca1e0626660a0a5c0e735ed3f6a701d4ef46f6"
+  }
+]

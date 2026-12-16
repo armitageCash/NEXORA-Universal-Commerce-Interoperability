@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conformidad · NEXORA NCP</title>
+<meta name="description" content="Niveles y perfiles de conformidad y prueba fundamental de interoperabilidad.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar" aria-label="Navegación"><a class="brand" href="index.html">NEXORA<small>Nexora Commerce Protocol · v0.1.0 draft</small></a>
+<input id="q" type="search" placeholder="Buscar en la especificación…" aria-label="Buscar" autocomplete="off"><ul id="results"></ul>
+<h4>Inicio</h4><ul><li><a href="index.html">Resumen</a></li><li><a href="spec.html">Documento completo</a></li></ul>
+<h4>RFC</h4><ul><li><a href="NCP-0000-overview.html"><span>0000</span>Visión, principios y arquitectura</a></li><li><a href="NCP-0001-core.html"><span>0001</span>Core Protocol</a></li><li><a href="NCP-0002-entity-capability.html"><span>0002</span>Entity &amp; Capability Model</a></li><li><a href="NCP-0003-manifest.html"><span>0003</span>Manifest Specification</a></li><li><a href="NCP-0004-registry.html"><span>0004</span>Registry &amp; Federated Discovery</a></li><li><a href="NCP-0005-commerce-lifecycle.html"><span>0005</span>Commerce Lifecycle</a></li><li><a href="NCP-0006-trust-identity.html"><span>0006</span>Trust &amp; Identity</a></li><li><a href="NCP-0007-payment-interface.html"><span>0007</span>Payment Interface</a></li><li><a href="NCP-0008-bookable.html"><span>0008</span>Bookable Profile</a></li><li><a href="NCP-0009-payable.html"><span>0009</span>Payable Profile</a></li><li><a href="NCP-0010-mcp-binding.html"><span>0010</span>MCP Binding</a></li><li><a href="NCP-0011-events.html"><span>0011</span>Events &amp; Webhooks</a></li><li><a href="NCP-0012-cross-border.html"><span>0012</span>Cross-border Commerce</a></li><li><a href="NCP-0013-signatures.html"><span>0013</span>Signatures &amp; Cryptographic Agility</a></li></ul>
+<h4>Proceso</h4><ul><li><a href="conformance.html" aria-current="page">Conformidad</a></li><li><a href="governance.html">Gobernanza abierta</a></li><li><a href="roadmap.html">Stack, hoja de ruta y estado</a></li></ul></nav>
+<main id="top"><span class="pill">Proceso</span><h1 style="margin-top:.5rem">Conformidad</h1><div class="meta">
+<div><b>Categoría</b>Proceso</div><div><b>Estado</b>Draft / Experimental</div>
+<div><b>Versión</b>0.1.0</div><div><b>Actualizado</b>2026-12-13</div>
+<div><b>Depende de</b>—</div><div><b>Origen</b>Documento fundacional: §23</div></div>
+<p class="notice">Borrador experimental. Las referencias «sección N» y «Anexo X» remiten al documento fundacional y enlazan a la RFC que contiene cada una.</p><h2 id="s-23">23. Conformidad</h2>
+<p>La conformidad técnica debe distinguirse de la certificación legal, financiera o sectorial.</p>
+<p>Niveles propuestos:</p>
+<ul>
+<li><strong>C0 — Manifest Compatible:</strong> manifiesto válido y verificable (incluye canonicalización JCS y verificación de firmas, <a href="NCP-0013-signatures.html#a-16">Anexo A.16</a>).</li>
+<li><strong>C1 — Commerce Compatible:</strong> operaciones comerciales básicas compatibles.</li>
+<li><strong>C2 — Commerce Verified:</strong> seguridad, interoperabilidad y estados verificados.</li>
+</ul>
+<p>Perfiles de conformidad:</p>
+<ul>
+<li><code>C2-BOOKABLE</code></li>
+<li><code>C2-PAYABLE</code></li>
+<li><code>C2-CROSSBORDER</code></li>
+<li><code>C2-PQSIG</code> (firmas híbridas y post-cuánticas, <a href="NCP-0013-signatures.html#a-16">Anexo A.16</a>)</li>
+<li><code>C2-REGISTRY</code> (registro y federación, <a href="NCP-0004-registry.html#b-15">Anexo B.15</a>)</li>
+</ul>
+<p>La suite debe probar tanto casos exitosos como errores, reintentos, expiraciones, autorizaciones, revocaciones y pagos.</p>
+<h3 id="s-23-1">23.1 Prueba fundamental de interoperabilidad</h3>
+<p>Implementaciones independientes:</p>
+<ul>
+<li>Implementación A: Node.js y PostgreSQL.</li>
+<li>Implementación B: Rust y MongoDB.</li>
+</ul>
+<p>Ambas deben publicar manifiestos compatibles y exponer la misma semántica NCP. Una aplicación cliente debe poder descubrirlas y solicitar operaciones sin integraciones particulares para cada backend.</p>
+<p>El objetivo no es que ambas usen el mismo stack, sino que se comporten de forma interoperable bajo los mismos contratos.</p>
+<div class="pager"><span></span><span><a href="governance.html">Gobernanza abierta</a> →</span></div>
+<footer>NEXORA — Commerce without borders. Borrador experimental; no es un estándar ratificado. Actualizado 2026-12-13. Generado desde <code>spec/</code>.</footer>
+</main>
+<aside class="toc" aria-label="En esta página"><h4>En esta página</h4><ul><li class="l2"><a href="#s-23">23. Conformidad</a></li><li class="l3"><a href="#s-23-1">23.1 Prueba fundamental de interoperabilidad</a></li></ul></aside>
+</div>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

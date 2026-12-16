@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexora.example/schemas/manifest/payment-method.schema.json",
+  "title": "NCP Payment Method",
+  "description": "Método de pago declarado por una entidad. Cubre casos comunes de PSP, alcance geográfico, autorización y condiciones.",
+  "type": "object",
+  "required": ["id", "type"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "type": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "label": { "type": "string", "maxLength": 120 },
+    "provider": {
+      "description": "Proveedor/PSP que procesa el método.",
+      "oneOf": [
+        { "type": "string", "minLength": 1, "maxLength": 120 },
+        {
+          "type": "object",
+          "properties": {
+            "id": { "type": "string", "minLength": 1 },
+            "name": { "type": "string", "minLength": 1 },
+            "kind": { "type": "string", "minLength": 1 }
+          },
+          "required": ["name"],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "countries": {
+      "type": "array",
+      "description": "Países admitidos (ISO 3166-1 alpha-2).",
+      "items": { "type": "string", "pattern": "^[A-Z]{2}$" },
+      "uniqueItems": true
+    },
+    "currencies": {
+      "type": "array",
+      "description": "Monedas admitidas (ISO 4217).",
+      "items": { "type": "string", "pattern": "^[A-Z]{3}$" },
+      "uniqueItems": true
+    },
+    "supports_partial": {
+      "type": "boolean",
+      "description": "Indica si admite pago parcial."
+    },
+    "payment_modes": {
+      "type": "array",
+      "description": "Modalidades admitidas.",
+      "items": { "type": "string", "enum": ["full", "partial", "installment", "deposit"] },
+      "uniqueItems": true
+    },
+    "authorization": {
+      "type": "object",
+      "description": "Requisitos de autorización/captura.",
+      "properties": {
+        "required": { "type": "boolean" },
+        "mode": { "type": "string", "enum": ["none", "manual", "automatic", "otp", "3ds"] },
+        "capture": { "type": "string", "enum": ["immediate", "deferred", "manual"] }
+      },
+      "additionalProperties": true
+    },
+    "conditions": {
+      "type": "object",
+      "description": "Condiciones comerciales del método.",
+      "properties": {
+        "min_amount": { "type": "number", "minimum": 0 },
+        "max_amount": { "type": "number", "minimum": 0 },
+        "description": { "type": "string", "maxLength": 500 }
+      },
+      "additionalProperties": true
+    },
+    "availability": {
+      "type": "object",
+      "description": "Disponibilidad operativa del método.",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "schedule": { "type": "object", "additionalProperties": true },
+        "channels": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+      },
+      "additionalProperties": true
+    },
+    "integration_ref": {
+      "type": "string",
+      "description": "Referencia a la integración/capacidad/configuración correspondiente.",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "enabled": { "type": "boolean" },
+    "details": { "type": "object", "additionalProperties": true }
+  },
+  "additionalProperties": true
+}

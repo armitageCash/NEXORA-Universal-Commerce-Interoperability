@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexora.example/schemas/registry/checkpoint.schema.json",
+  "title": "NCP Registry Checkpoint",
+  "description": "Resumen firmado de la bitácora hasta seq_upto (Anexo B.8). typ de la firma: ncp-attestation+jws.",
+  "type": "object",
+  "required": ["registry_id", "seq_upto", "root_hash", "issued_at", "signatures"],
+  "properties": {
+    "registry_id": { "type": "string", "minLength": 1 },
+    "seq_upto": { "type": "integer", "minimum": 1 },
+    "root_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "issued_at": { "type": "string", "format": "date-time" },
+    "signatures": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "$ref": "../signature/signature-entry.schema.json" } }
+  }
+}

@@ -1,0 +1,15 @@
+[package]
+name = "ncp-core"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "NEXORA / NCP — ncp-core"
+publish = false
+
+[dependencies]
+
+
+
+[lints]
+workspace = true

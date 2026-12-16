@@ -1,0 +1,15 @@
+[package]
+name = "ncp-sign"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "NEXORA / NCP — ncp-sign"
+publish = false
+
+[dependencies]
+ncp-core = { workspace = true }
+
+
+[lints]
+workspace = true

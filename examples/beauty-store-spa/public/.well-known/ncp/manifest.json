@@ -1,0 +1,240 @@
+{
+  "protocol": { "name": "ncp", "version": "0.1.0" },
+  "manifest": {
+    "version": "0.1.0",
+    "sequence": 2,
+    "updated_at": "2026-12-14T18:00:00Z",
+    "expires_at": "2027-12-14T18:00:00Z"
+  },
+  "identity": {
+    "id": "ncp:entity:co:business:belleza-y-spa-luna",
+    "type": "business",
+    "name": "Belleza & Spa Luna (ejemplo)",
+    "jurisdiction": "CO",
+    "domains": ["bellezayspaluna.example"]
+  },
+  "business": {
+    "description": "Demo didáctica: tienda de productos de belleza (PAYABLE) y servicios de SPA (BOOKABLE) en una sola entidad."
+  },
+  "profiles": ["PAYABLE", "BOOKABLE"],
+  "capabilities": [
+    { "id": "cap-catalog-search", "version": "1.0.0", "operation": "catalog.search", "description": "Buscar productos de belleza", "endpoint": "https://bellezayspaluna.example/ncp/catalog/search", "authorization": "none", "execution_authority": "entity" },
+    { "id": "cap-catalog-get", "version": "1.0.0", "operation": "catalog.get", "description": "Obtener detalle de producto", "endpoint": "https://bellezayspaluna.example/ncp/catalog/get", "authorization": "none", "execution_authority": "entity" },
+    { "id": "cap-order-create", "version": "1.0.0", "operation": "order.create", "description": "Crear orden de compra", "endpoint": "https://bellezayspaluna.example/ncp/order/create", "authorization": "none", "execution_authority": "entity" },
+    { "id": "cap-payment-prepare", "version": "1.0.0", "operation": "payment.prepare", "description": "Preparar intención de pago", "endpoint": "https://bellezayspaluna.example/ncp/payment/prepare", "authorization": "none", "execution_authority": "entity" },
+    { "id": "cap-availability-check", "version": "1.0.0", "operation": "availability.check", "description": "Consultar disponibilidad SPA", "endpoint": "https://bellezayspaluna.example/ncp/availability/check", "authorization": "none", "execution_authority": "entity" },
+    { "id": "cap-booking-quote", "version": "1.0.0", "operation": "booking.quote", "description": "Cotizar reserva SPA", "endpoint": "https://bellezayspaluna.example/ncp/booking/quote", "authorization": "none", "execution_authority": "entity" },
+    { "id": "cap-booking-hold", "version": "1.0.0", "operation": "booking.hold", "description": "Retener cita SPA", "endpoint": "https://bellezayspaluna.example/ncp/booking/hold", "authorization": "none", "execution_authority": "entity" },
+    { "id": "cap-booking-create", "version": "1.0.0", "operation": "booking.create", "description": "Confirmar reserva SPA", "endpoint": "https://bellezayspaluna.example/ncp/booking/create", "authorization": "none", "execution_authority": "entity" }
+  ],
+  "offerings": [
+    {
+      "id": "ncp:offering:co:belleza-y-spa-luna:serum-vitamina-c",
+      "name": "Serum Vitamina C 30ml",
+      "type": "product",
+      "description": "Serum facial antioxidante para uso diario.",
+      "price": { "amount": 89000, "currency": "COP", "unit": "unidad" },
+      "variants": [
+        { "id": "serum-30ml", "name": "30ml", "price": { "amount": 89000, "currency": "COP" }, "attributes": { "size": "30ml" } },
+        { "id": "serum-50ml", "name": "50ml", "price": { "amount": 129000, "currency": "COP" }, "attributes": { "size": "50ml" } }
+      ],
+      "attributes": { "brand": "Luna Care", "skin_type": "all" },
+      "availability": { "mode": "in_stock", "quantity": 25 },
+      "capability_ids": ["cap-catalog-search", "cap-catalog-get", "cap-order-create", "cap-payment-prepare"]
+    },
+    {
+      "id": "ncp:offering:co:belleza-y-spa-luna:shampoo-argan",
+      "name": "Shampoo de Argán 400ml",
+      "type": "product",
+      "description": "Shampoo nutritivo para cabello seco.",
+      "price": { "amount": 42000, "currency": "COP", "unit": "unidad" },
+      "attributes": { "brand": "Luna Care", "hair_type": "dry" },
+      "availability": { "mode": "in_stock", "quantity": 40 },
+      "capability_ids": ["cap-catalog-search", "cap-catalog-get", "cap-order-create", "cap-payment-prepare"]
+    },
+    {
+      "id": "ncp:offering:co:belleza-y-spa-luna:facial-hidratante",
+      "name": "Facial hidratante",
+      "type": "service",
+      "description": "Limpieza facial profunda + hidratación.",
+      "price": { "amount": 120000, "currency": "COP", "unit": "sesion" },
+      "duration": { "value": 60, "unit": "minute" },
+      "variants": [
+        { "id": "facial-60", "name": "60 minutos", "price": { "amount": 120000, "currency": "COP" }, "attributes": { "duration_minutes": 60 } },
+        { "id": "facial-90", "name": "90 minutos", "price": { "amount": 165000, "currency": "COP" }, "attributes": { "duration_minutes": 90 } }
+      ],
+      "attributes": { "room_type": "cabina", "skin_type": "all" },
+      "availability": { "mode": "by_appointment", "timezone": "America/Bogota", "schedule": { "days": ["mon", "tue", "wed", "thu", "fri", "sat"], "from": "09:00", "to": "18:00" } },
+      "booking": { "requires_reservation": true, "advance_notice_hours": 2, "slot_minutes": 60, "cancellation_policy_ref": "cancellation", "deposit_policy_ref": "deposit", "no_show_policy_ref": "no_show" },
+      "capability_ids": ["cap-availability-check", "cap-booking-quote", "cap-booking-hold", "cap-booking-create"],
+      "resource_ids": ["res-cabina-1", "res-esteticista-ana"]
+    },
+    {
+      "id": "ncp:offering:co:belleza-y-spa-luna:masaje-relajante",
+      "name": "Masaje relajante",
+      "type": "service",
+      "description": "Masaje corporal relajante.",
+      "price": { "amount": 150000, "currency": "COP", "unit": "sesion" },
+      "duration": { "value": 60, "unit": "minute" },
+      "attributes": { "pressure": "medium", "room_type": "cabina" },
+      "availability": { "mode": "by_appointment", "timezone": "America/Bogota" },
+      "booking": { "requires_reservation": true, "advance_notice_hours": 4, "slot_minutes": 60, "cancellation_policy_ref": "cancellation", "deposit_policy_ref": "deposit", "no_show_policy_ref": "no_show" },
+      "capability_ids": ["cap-availability-check", "cap-booking-quote", "cap-booking-hold", "cap-booking-create"],
+      "resource_ids": ["res-cabina-2", "res-terapeuta-luis"]
+    }
+  ],
+  "localization": { "languages": ["es-CO"], "currencies": ["COP"] },
+  "payment_methods": [
+    {
+      "id": "pm-cash",
+      "type": "cash",
+      "label": "Efectivo",
+      "provider": { "name": "Pago en tienda", "kind": "manual" },
+      "countries": ["CO"],
+      "currencies": ["COP"],
+      "supports_partial": false,
+      "payment_modes": ["full"],
+      "authorization": { "required": false, "mode": "none", "capture": "immediate" },
+      "conditions": { "description": "Solo en punto físico." },
+      "availability": { "enabled": true, "channels": ["in_store"] },
+      "integration_ref": "cap-payment-prepare",
+      "enabled": true
+    },
+    {
+      "id": "pm-card",
+      "type": "card",
+      "label": "Tarjeta débito/crédito",
+      "provider": { "name": "DemoPay", "kind": "psp" },
+      "countries": ["CO"],
+      "currencies": ["COP"],
+      "supports_partial": true,
+      "payment_modes": ["full", "partial"],
+      "authorization": { "required": true, "mode": "automatic", "capture": "immediate" },
+      "conditions": { "min_amount": 10000, "description": "Pagos con tarjeta vía PSP demo." },
+      "availability": { "enabled": true, "channels": ["in_store", "online"] },
+      "integration_ref": "cap-payment-prepare",
+      "enabled": true
+    },
+    {
+      "id": "pm-transfer",
+      "type": "bank_transfer",
+      "label": "Transferencia bancaria",
+      "provider": { "name": "PSE-demo", "kind": "bank_network" },
+      "countries": ["CO"],
+      "currencies": ["COP"],
+      "supports_partial": false,
+      "payment_modes": ["full"],
+      "authorization": { "required": true, "mode": "manual", "capture": "deferred" },
+      "conditions": { "description": "Confirmación manual en demo." },
+      "availability": { "enabled": true, "channels": ["online"] },
+      "integration_ref": "cap-payment-prepare",
+      "enabled": true,
+      "details": { "note": "En producción usar integración PSP real." }
+    }
+  ],
+  "policies": {
+    "cancellation": {
+      "type": "cancellation",
+      "description": "Cancelación de citas SPA hasta 24 horas antes sin costo.",
+      "applies_to": ["service"],
+      "notice_hours": 24,
+      "refundable": true,
+      "refund_percent": 100,
+      "modifications_allowed": true,
+      "modification_deadline_hours": 12
+    },
+    "refund": {
+      "type": "refund",
+      "description": "Reembolso de productos sin abrir dentro de 5 días hábiles.",
+      "applies_to": ["product"],
+      "window_days": 5,
+      "refundable": true,
+      "refund_percent": 100,
+      "conditions": { "unopened": true }
+    },
+    "modification": {
+      "type": "modification",
+      "description": "Las citas pueden reprogramarse hasta 12 horas antes.",
+      "applies_to": ["service"],
+      "modifications_allowed": true,
+      "modification_deadline_hours": 12,
+      "notice_hours": 12
+    },
+    "deposit": {
+      "type": "deposit",
+      "description": "Servicios SPA requieren anticipo del 30% para confirmar.",
+      "applies_to": ["service"],
+      "deposit_required": true,
+      "deposit_percent": 30,
+      "currency": "COP",
+      "payment_timing": "at_booking",
+      "allowed_payment_method_ids": ["pm-card", "pm-transfer"]
+    },
+    "no_show": {
+      "type": "no_show",
+      "description": "No presentación: se cobra 50% del valor del servicio.",
+      "applies_to": ["service"],
+      "no_show_penalty_type": "percentage",
+      "no_show_fee_percent": 50,
+      "currency": "COP",
+      "no_show_conditions": { "grace_minutes": 10, "applies_after": "scheduled_start" }
+    },
+    "booking_window": {
+      "type": "booking_limit",
+      "description": "Las reservas deben hacerse con al menos 2 horas de anticipación y máximo 30 días.",
+      "applies_to": ["service"],
+      "min_lead_hours": 2,
+      "max_lead_days": 30,
+      "deadline_hours": 2
+    },
+    "payment_terms": {
+      "type": "payment",
+      "description": "Productos: pago completo al comprar. Servicios: anticipo al reservar, saldo al atender.",
+      "payment_timing": "mixed",
+      "stages": {
+        "full": {
+          "timing": "full_at_purchase",
+          "allowed_payment_method_ids": ["pm-cash", "pm-card", "pm-transfer"],
+          "amount_type": "full",
+          "required": true,
+          "description": "Productos: pago completo al comprar."
+        },
+        "deposit": {
+          "timing": "at_booking",
+          "allowed_payment_method_ids": ["pm-card", "pm-transfer"],
+          "amount_type": "percent",
+          "value": 30,
+          "currency": "COP",
+          "required": true,
+          "description": "Servicios: anticipo al reservar."
+        },
+        "balance": {
+          "timing": "at_service",
+          "allowed_payment_method_ids": ["pm-cash", "pm-card", "pm-transfer"],
+          "amount_type": "remaining",
+          "required": true,
+          "description": "Servicios: saldo al atender (efectivo permitido)."
+        }
+      },
+      "allowed_payment_method_ids": ["pm-cash", "pm-card", "pm-transfer"]
+    },
+    "jurisdiction": {
+      "type": "jurisdiction_restriction",
+      "description": "Venta y atención solo en Colombia.",
+      "jurisdiction_restrictions": ["CO"]
+    }
+  },
+  "trust": {
+    "signature_policy": {
+      "profile": "SIG-H1",
+      "mode": "all",
+      "required_algs": ["Ed25519", "ML-DSA-65"],
+      "min_pq": 1,
+      "keyset_uri": "https://bellezayspaluna.example/.well-known/ncp/keys.json"
+    }
+  },
+  "signatures": [
+    { "protected": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoibmNwOmtleTpzaGEyNTY6ZGVtb0VkMjU1MTlLZXkwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwidHlwIjoibmNwLW1hbmlmZXN0K2p3cyIsImlhdCI6MTc5NzI0OTYwMCwibmNwLnNpZ3NldCI6WyJFZDI1NTE5IiwiTUwtRFNBLTY1Il0sImNyaXQiOlsibmNwLnNpZ3NldCJdfQ", "signature": "PLACEHOLDER_NOT_A_REAL_ED25519_SIGNATURE" },
+    { "protected": "eyJhbGciOiJNTC1EU0EtNjUiLCJraWQiOiJuY3A6a2V5OnNoYTI1NjpkZW1vTWxEc2E2NUtleTAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJ0eXAiOiJuY3AtbWFuaWZlc3QrandzIiwiaWF0IjoxNzk3MjQ5NjAwLCJuY3Auc2lnc2V0IjpbIkVkMjU1MTkiLCJNTC1EU0EtNjUiXSwiY3JpdCI6WyJuY3Auc2lnc2V0Il19", "signature": "PLACEHOLDER_NOT_A_REAL_ML_DSA_65_SIGNATURE" }
+  ]
+}
