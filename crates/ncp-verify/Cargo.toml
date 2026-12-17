@@ -9,7 +9,6 @@ publish = false
 
 [dependencies]
 ncp-core = { workspace = true }
-ncp-canon = { workspace = true }
 
 [lints]
 workspace = true
