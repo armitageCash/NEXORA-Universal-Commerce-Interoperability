@@ -16,6 +16,62 @@
         "position": { "type": "integer", "minimum": 0 }
       },
       "additionalProperties": true
+    },
+    "constraintItem": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "label": { "type": "string", "maxLength": 120 },
+        "min": { "type": "integer", "minimum": 0 },
+        "max": { "type": "integer", "minimum": 0 },
+        "min_age": { "type": "integer", "minimum": 0 },
+        "max_age": { "type": "integer", "minimum": 0 },
+        "allowed": { "type": "boolean" },
+        "fee_policy_ref": { "type": "string", "minLength": 1 },
+        "attributes": { "type": "object", "additionalProperties": true }
+      },
+      "additionalProperties": true
+    },
+    "constraints": {
+      "type": "object",
+      "description": "Condiciones de adquisición/reserva/eligibilidad aplicables a la oferta o variante.",
+      "properties": {
+        "description": { "type": "string", "maxLength": 1000 },
+        "min_quantity": { "type": "integer", "minimum": 0 },
+        "max_quantity": { "type": "integer", "minimum": 0 },
+        "party_size": {
+          "type": "object",
+          "properties": {
+            "min": { "type": "integer", "minimum": 0 },
+            "max": { "type": "integer", "minimum": 0 }
+          },
+          "additionalProperties": true
+        },
+        "limits": {
+          "type": "array",
+          "description": "Límites por tipo de sujeto/objeto (adult, child, infant, pet, vehicle, etc.).",
+          "items": { "$ref": "#/$defs/constraintItem" }
+        },
+        "eligibility": {
+          "type": "object",
+          "description": "Requisitos de elegibilidad (edad mínima, identificación, etc.).",
+          "additionalProperties": true
+        },
+        "allowances": {
+          "type": "object",
+          "description": "Permisos/restricciones booleanas o simples (smoking, parties, etc.).",
+          "additionalProperties": true
+        },
+        "policy_refs": {
+          "type": "array",
+          "description": "Referencias a políticas reutilizables del manifiesto.",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "notes": { "type": "string", "maxLength": 1000 }
+      },
+      "additionalProperties": true
     }
   },
   "properties": {
@@ -69,7 +125,8 @@
             "items": { "$ref": "#/$defs/image" }
           },
           "attributes": { "type": "object", "additionalProperties": true },
-          "availability": { "type": "object", "additionalProperties": true }
+          "availability": { "type": "object", "additionalProperties": true },
+          "constraints": { "$ref": "#/$defs/constraints" }
         },
         "additionalProperties": true
       },
@@ -106,6 +163,7 @@
       },
       "additionalProperties": true
     },
+    "constraints": { "$ref": "#/$defs/constraints" },
     "capability_ids": {
       "type": "array",
       "description": "IDs de capacidades NCP relacionadas con esta oferta.",
