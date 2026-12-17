@@ -29,7 +29,10 @@
     { "id": "cap-booking-hold", "version": "1.0.0", "operation": "booking.hold", "description": "Retener cita temporalmente", "endpoint": "https://sandraspa.example/ncp/booking/hold", "authorization": "none", "execution_authority": "entity" },
     { "id": "cap-booking-create", "version": "1.0.0", "operation": "booking.create", "description": "Confirmar reserva de servicio", "endpoint": "https://sandraspa.example/ncp/booking/create", "authorization": "none", "execution_authority": "entity" },
     { "id": "cap-booking-status", "version": "1.0.0", "operation": "booking.status", "description": "Consultar estado de reserva", "endpoint": "https://sandraspa.example/ncp/booking/status", "authorization": "none", "execution_authority": "entity" },
-    { "id": "cap-booking-cancel", "version": "1.0.0", "operation": "booking.cancel", "description": "Cancelar reserva", "endpoint": "https://sandraspa.example/ncp/booking/cancel", "authorization": "none", "execution_authority": "entity" }
+    { "id": "cap-booking-cancel", "version": "1.0.0", "operation": "booking.cancel", "description": "Cancelar reserva", "endpoint": "https://sandraspa.example/ncp/booking/cancel", "authorization": "none", "execution_authority": "entity" },
+    { "id": "cap-shipping-quote", "version": "1.0.0", "operation": "shipping.quote", "description": "Cotizar opciones y tarifas de envío", "endpoint": "https://sandraspa.example/ncp/shipping/quote", "authorization": "none", "execution_authority": "entity" },
+    { "id": "cap-shipping-label-create", "version": "1.0.0", "operation": "shipping.label.create", "description": "Crear guía/etiqueta de envío", "endpoint": "https://sandraspa.example/ncp/shipping/label/create", "authorization": "none", "execution_authority": "entity" },
+    { "id": "cap-shipping-track", "version": "1.0.0", "operation": "shipping.track", "description": "Consultar rastreo de envío", "endpoint": "https://sandraspa.example/ncp/shipping/track", "authorization": "none", "execution_authority": "entity" }
   ],
   "offerings": [
     {
@@ -67,7 +70,7 @@
         "min_quantity": 1,
         "max_quantity": 10
       },
-      "capability_ids": ["cap-catalog-search", "cap-catalog-get", "cap-order-create", "cap-order-status", "cap-payment-prepare", "cap-payment-status"]
+      "capability_ids": ["cap-catalog-search", "cap-catalog-get", "cap-order-create", "cap-order-status", "cap-payment-prepare", "cap-payment-status", "cap-shipping-quote"]
     },
     {
       "id": "ncp:offering:co:academia-belleza-sandra-spa:aceite-corporal-relajante",
@@ -84,7 +87,7 @@
         "min_quantity": 1,
         "max_quantity": 20
       },
-      "capability_ids": ["cap-catalog-search", "cap-catalog-get", "cap-order-create", "cap-order-status", "cap-payment-prepare", "cap-payment-status"]
+      "capability_ids": ["cap-catalog-search", "cap-catalog-get", "cap-order-create", "cap-order-status", "cap-payment-prepare", "cap-payment-status", "cap-shipping-quote"]
     },
     {
       "id": "ncp:offering:co:academia-belleza-sandra-spa:limpieza-facial-profunda",
@@ -221,6 +224,22 @@
       "enabled": true
     },
     {
+      "id": "pm-cod",
+      "type": "cash_on_delivery",
+      "label": "Pago contraentrega",
+      "provider": { "name": "Mensajero aliado", "kind": "carrier" },
+      "countries": ["CO"],
+      "currencies": ["COP"],
+      "supports_partial": false,
+      "payment_modes": ["full"],
+      "authorization": { "required": false, "mode": "none", "capture": "manual" },
+      "conditions": { "description": "Pago en efectivo al recibir el pedido.", "max_amount": 300000 },
+      "availability": { "enabled": true, "channels": ["delivery"] },
+      "integration_ref": "cap-payment-prepare",
+      "enabled": true,
+      "details": { "accepted": ["cash"], "change_limit": 100000 }
+    },
+    {
       "id": "pm-wallet-p2p",
       "type": "digital_wallet",
       "label": "Billetera digital (transferencia P2P)",
@@ -276,6 +295,73 @@
       "integration_ref": "cap-payment-prepare",
       "enabled": true,
       "details": { "account_type": "savings", "bank_name": "Banco Demo", "reference_hint": "Usa el ID de orden como referencia" }
+    }
+  ],
+  "couriers": [
+    {
+      "id": "courier-local",
+      "name": "Mensajería propia Sandra",
+      "type": "internal",
+      "status": "active",
+      "coverage": { "countries": ["CO"], "cities": ["Bogota"] },
+      "services": [
+        { "id": "same-day", "name": "Entrega el mismo día", "delivery_estimate": { "min_days": 0, "max_days": 0 } }
+      ],
+      "tracking": { "supports_tracking": false },
+      "capability_ids": ["cap-shipping-quote"],
+      "details": { "contact_channel": "whatsapp" }
+    },
+    {
+      "id": "courier-coord",
+      "name": "CoordTransportadora (demo)",
+      "type": "carrier",
+      "status": "active",
+      "coverage": { "countries": ["CO"] },
+      "services": [
+        { "id": "standard", "name": "Envío estándar", "code": "STD", "delivery_estimate": { "min_days": 2, "max_days": 5 } },
+        { "id": "express", "name": "Envío express", "code": "EXP", "delivery_estimate": { "min_days": 1, "max_days": 2 } }
+      ],
+      "tracking": { "supports_tracking": true, "url_template": "https://tracking.coord.demo/track?num={tracking_number}" },
+      "capability_ids": ["cap-shipping-quote", "cap-shipping-label-create", "cap-shipping-track"],
+      "integration_ref": "cap-shipping-quote"
+    }
+  ],
+  "shipping_methods": [
+    {
+      "id": "ship-pickup",
+      "type": "pickup",
+      "label": "Recoger en tienda",
+      "description": "Retiro en el punto físico de Sandra & SPA.",
+      "coverage": { "countries": ["CO"], "cities": ["Bogota"] },
+      "pricing": { "mode": "free", "amount": 0, "currency": "COP" },
+      "handling_time": { "min_hours": 1, "max_hours": 24 },
+      "enabled": true
+    },
+    {
+      "id": "ship-local-delivery",
+      "type": "local_delivery",
+      "label": "Domicilio local (Bogotá)",
+      "courier_id": "courier-local",
+      "service_id": "same-day",
+      "coverage": { "countries": ["CO"], "cities": ["Bogota"] },
+      "pricing": { "mode": "flat", "amount": 12000, "currency": "COP", "free_over_amount": 150000 },
+      "handling_time": { "min_hours": 2, "max_hours": 8 },
+      "constraints": { "max_weight_kg": 10 },
+      "payment_method_ids": ["pm-cash", "pm-wallet-p2p", "pm-card", "pm-bank-transfer", "pm-cod"],
+      "enabled": true
+    },
+    {
+      "id": "ship-carrier-standard",
+      "type": "carrier_shipping",
+      "label": "Envío nacional estándar",
+      "courier_id": "courier-coord",
+      "service_id": "standard",
+      "coverage": { "countries": ["CO"] },
+      "pricing": { "mode": "carrier_rate", "currency": "COP", "free_over_amount": 200000 },
+      "handling_time": { "min_hours": 24, "max_hours": 48 },
+      "constraints": { "max_weight_kg": 20 },
+      "payment_method_ids": ["pm-wallet-p2p", "pm-card", "pm-bank-transfer"],
+      "enabled": true
     }
   ],
   "policies": {
@@ -335,15 +421,15 @@
     },
     "payment-terms": {
       "type": "payment",
-      "description": "Productos: pago completo. Servicios: anticipo para apartar y saldo al atender.",
+      "description": "Productos: pago completo (contraentrega disponible en envíos locales elegibles). Servicios: anticipo para apartar y saldo al atender.",
       "payment_timing": "mixed",
       "stages": {
         "full": {
           "timing": "at_purchase",
-          "allowed_payment_method_ids": ["pm-cash", "pm-wallet-p2p", "pm-card", "pm-bank-transfer"],
+          "allowed_payment_method_ids": ["pm-cash", "pm-wallet-p2p", "pm-card", "pm-bank-transfer", "pm-cod"],
           "amount_type": "full",
           "required": true,
-          "description": "Productos: pago completo al comprar."
+          "description": "Productos: pago completo al comprar (o contraentrega cuando aplique)."
         },
         "deposit": {
           "timing": "at_booking",
@@ -363,6 +449,17 @@
         }
       },
       "allowed_payment_method_ids": ["pm-cash", "pm-wallet-p2p", "pm-card", "pm-bank-transfer"]
+    },
+    "shipping": {
+      "type": "shipping",
+      "description": "Envío local y nacional para productos. Servicios no requieren envío.",
+      "applies_to": ["product"],
+      "conditions": {
+        "free_local_over_amount": 150000,
+        "free_national_over_amount": 200000,
+        "local_cities": ["Bogota"],
+        "cod_eligible_shipping_method_ids": ["ship-local-delivery"]
+      }
     },
     "jurisdiction": {
       "type": "jurisdiction_restriction",

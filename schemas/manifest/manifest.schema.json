@@ -41,6 +41,8 @@
       }
     },
     "payment_methods": { "type": "array", "items": { "$ref": "payment-method.schema.json" } },
+    "couriers": { "type": "array", "items": { "$ref": "courier.schema.json" } },
+    "shipping_methods": { "type": "array", "items": { "$ref": "shipping-method.schema.json" } },
     "policies": { "type": "object", "additionalProperties": { "$ref": "policy.schema.json" } },
     "trust": {
       "type": "object", "required": ["signature_policy"],

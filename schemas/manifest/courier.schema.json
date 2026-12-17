@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexora.example/schemas/manifest/courier.schema.json",
+  "title": "NCP Courier",
+  "description": "Transportadora/mensajero integrado por la entidad para cotización, creación de guías y rastreo.",
+  "type": "object",
+  "required": ["id", "name"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "type": { "type": "string", "enum": ["carrier", "local_courier", "aggregator", "internal"] },
+    "status": { "type": "string", "enum": ["active", "inactive"] },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "countries": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z]{2}$" }, "uniqueItems": true },
+        "regions": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "cities": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+      },
+      "additionalProperties": true
+    },
+    "services": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "code": { "type": "string", "maxLength": 80 },
+          "delivery_estimate": {
+            "type": "object",
+            "properties": {
+              "min_days": { "type": "integer", "minimum": 0 },
+              "max_days": { "type": "integer", "minimum": 0 }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "tracking": {
+      "type": "object",
+      "properties": {
+        "supports_tracking": { "type": "boolean" },
+        "url_template": { "type": "string", "maxLength": 500 }
+      },
+      "additionalProperties": true
+    },
+    "capability_ids": {
+      "type": "array",
+      "description": "IDs de capacidades NCP para cotización/guía/rastreo.",
+      "items": { "type": "string", "minLength": 1, "maxLength": 200 },
+      "uniqueItems": true
+    },
+    "integration_ref": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "details": { "type": "object", "additionalProperties": true }
+  },
+  "additionalProperties": true
+}

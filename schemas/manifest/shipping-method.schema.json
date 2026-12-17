@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexora.example/schemas/manifest/shipping-method.schema.json",
+  "title": "NCP Shipping Method",
+  "description": "Método de entrega/envío ofrecido por la entidad.",
+  "type": "object",
+  "required": ["id", "type", "label"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "type": { "type": "string", "enum": ["pickup", "local_delivery", "carrier_shipping", "digital_delivery"] },
+    "label": { "type": "string", "maxLength": 120 },
+    "description": { "type": "string", "maxLength": 500 },
+    "courier_id": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "service_id": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "countries": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z]{2}$" }, "uniqueItems": true },
+        "regions": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "cities": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+      },
+      "additionalProperties": true
+    },
+    "pricing": {
+      "type": "object",
+      "properties": {
+        "mode": { "type": "string", "enum": ["flat", "calculated", "free", "carrier_rate"] },
+        "amount": { "type": "number", "minimum": 0 },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "free_over_amount": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": true
+    },
+    "handling_time": {
+      "type": "object",
+      "properties": {
+        "min_hours": { "type": "integer", "minimum": 0 },
+        "max_hours": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": true
+    },
+    "delivery_window": { "type": "object", "additionalProperties": true },
+    "constraints": {
+      "type": "object",
+      "description": "Límites operativos (peso, dimensiones, valor declarado, etc.).",
+      "additionalProperties": true
+    },
+    "payment_method_ids": {
+      "type": "array",
+      "description": "Métodos de pago permitidos para este método de envío.",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "enabled": { "type": "boolean" },
+    "details": { "type": "object", "additionalProperties": true }
+  },
+  "additionalProperties": true
+}
