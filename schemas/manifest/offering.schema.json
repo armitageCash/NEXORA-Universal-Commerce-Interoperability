@@ -5,11 +5,29 @@
   "description": "Oferta/bien/servicio/recurso publicado por una entidad (NCP-0002). Cubre casos comunes de catálogo, reserva y venta.",
   "type": "object",
   "required": ["id", "name", "type"],
+  "$defs": {
+    "image": {
+      "type": "object",
+      "required": ["url"],
+      "properties": {
+        "url": { "type": "string", "format": "uri" },
+        "alt": { "type": "string", "maxLength": 500 },
+        "kind": { "type": "string", "enum": ["primary", "gallery", "thumbnail"] },
+        "position": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": true
+    }
+  },
   "properties": {
     "id": { "type": "string", "minLength": 1, "maxLength": 200 },
     "name": { "type": "string", "minLength": 1, "maxLength": 200 },
     "type": { "type": "string", "enum": ["product", "service", "resource"] },
     "description": { "type": "string", "maxLength": 1000 },
+    "images": {
+      "type": "array",
+      "description": "Colección de imágenes del offering.",
+      "items": { "$ref": "#/$defs/image" }
+    },
     "price": {
       "type": "object",
       "properties": {
@@ -45,6 +63,11 @@
           "name": { "type": "string", "minLength": 1, "maxLength": 120 },
           "description": { "type": "string", "maxLength": 500 },
           "price": { "$ref": "#/properties/price" },
+          "images": {
+            "type": "array",
+            "description": "Colección de imágenes de la variante.",
+            "items": { "$ref": "#/$defs/image" }
+          },
           "attributes": { "type": "object", "additionalProperties": true },
           "availability": { "type": "object", "additionalProperties": true }
         },
