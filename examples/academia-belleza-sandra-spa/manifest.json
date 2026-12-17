@@ -1,0 +1,392 @@
+{
+  "protocol": { "name": "ncp", "version": "0.1.0" },
+  "manifest": {
+    "version": "0.1.0",
+    "sequence": 1,
+    "updated_at": "2026-12-17T12:00:00Z",
+    "expires_at": "2027-12-17T12:00:00Z"
+  },
+  "identity": {
+    "id": "ncp:entity:co:business:academia-belleza-sandra-spa",
+    "type": "business",
+    "name": "Academia de Belleza Sandra & SPA",
+    "jurisdiction": "CO",
+    "domains": ["sandraspa.example"]
+  },
+  "business": {
+    "description": "Academia de belleza y SPA: venta de productos de belleza y prestación de servicios de cuidado personal y bienestar."
+  },
+  "profiles": ["PAYABLE", "BOOKABLE"],
+  "capabilities": [
+    { "id": "cap-catalog-search", "version": "1.0.0", "operation": "catalog.search", "description": "Buscar productos de belleza", "endpoint": "https://sandraspa.example/ncp/catalog/search", "authorization": "none", "execution_authority": "entity" },
+    { "id": "cap-catalog-get", "version": "1.0.0", "operation": "catalog.get", "description": "Obtener detalle de producto", "endpoint": "https://sandraspa.example/ncp/catalog/get", "authorization": "none", "execution_authority": "entity" },
+    { "id": "cap-order-create", "version": "1.0.0", "operation": "order.create", "description": "Crear orden de compra", "endpoint": "https://sandraspa.example/ncp/order/create", "authorization": "none", "execution_authority": "entity" },
+    { "id": "cap-order-status", "version": "1.0.0", "operation": "order.status", "description": "Consultar estado de orden", "endpoint": "https://sandraspa.example/ncp/order/status", "authorization": "none", "execution_authority": "entity" },
+    { "id": "cap-payment-prepare", "version": "1.0.0", "operation": "payment.prepare", "description": "Preparar intención de pago", "endpoint": "https://sandraspa.example/ncp/payment/prepare", "authorization": "none", "execution_authority": "entity" },
+    { "id": "cap-payment-status", "version": "1.0.0", "operation": "payment.status", "description": "Consultar estado de pago", "endpoint": "https://sandraspa.example/ncp/payment/status", "authorization": "none", "execution_authority": "entity" },
+    { "id": "cap-availability-check", "version": "1.0.0", "operation": "availability.check", "description": "Consultar disponibilidad de servicios SPA", "endpoint": "https://sandraspa.example/ncp/availability/check", "authorization": "none", "execution_authority": "entity" },
+    { "id": "cap-booking-quote", "version": "1.0.0", "operation": "booking.quote", "description": "Cotizar reserva de servicio", "endpoint": "https://sandraspa.example/ncp/booking/quote", "authorization": "none", "execution_authority": "entity" },
+    { "id": "cap-booking-hold", "version": "1.0.0", "operation": "booking.hold", "description": "Retener cita temporalmente", "endpoint": "https://sandraspa.example/ncp/booking/hold", "authorization": "none", "execution_authority": "entity" },
+    { "id": "cap-booking-create", "version": "1.0.0", "operation": "booking.create", "description": "Confirmar reserva de servicio", "endpoint": "https://sandraspa.example/ncp/booking/create", "authorization": "none", "execution_authority": "entity" },
+    { "id": "cap-booking-status", "version": "1.0.0", "operation": "booking.status", "description": "Consultar estado de reserva", "endpoint": "https://sandraspa.example/ncp/booking/status", "authorization": "none", "execution_authority": "entity" },
+    { "id": "cap-booking-cancel", "version": "1.0.0", "operation": "booking.cancel", "description": "Cancelar reserva", "endpoint": "https://sandraspa.example/ncp/booking/cancel", "authorization": "none", "execution_authority": "entity" }
+  ],
+  "offerings": [
+    {
+      "id": "ncp:offering:co:academia-belleza-sandra-spa:kit-cuidado-facial",
+      "name": "Kit cuidado facial Sandra",
+      "type": "product",
+      "description": "Kit de limpieza e hidratación facial para uso diario.",
+      "images": [
+        { "url": "https://sandraspa.example/images/kit-facial-1.jpg", "alt": "Kit cuidado facial Sandra", "kind": "primary", "position": 0 },
+        { "url": "https://sandraspa.example/images/kit-facial-2.jpg", "alt": "Contenido del kit facial", "kind": "gallery", "position": 1 }
+      ],
+      "price": { "amount": 98000, "currency": "COP", "unit": "unidad" },
+      "variants": [
+        {
+          "id": "kit-facial-basico",
+          "name": "Básico",
+          "price": { "amount": 98000, "currency": "COP" },
+          "images": [
+            { "url": "https://sandraspa.example/images/kit-facial-basico.jpg", "alt": "Kit facial básico", "kind": "primary", "position": 0 }
+          ],
+          "attributes": { "contenido": ["limpiador", "hidratante"] },
+          "availability": { "mode": "in_stock", "quantity": 15 }
+        },
+        {
+          "id": "kit-facial-completo",
+          "name": "Completo",
+          "price": { "amount": 145000, "currency": "COP" },
+          "attributes": { "contenido": ["limpiador", "hidratante", "serum", "protector solar"] },
+          "availability": { "mode": "in_stock", "quantity": 8 }
+        }
+      ],
+      "attributes": { "brand": "Sandra Beauty", "skin_type": "all" },
+      "availability": { "mode": "in_stock", "quantity": 23 },
+      "constraints": {
+        "min_quantity": 1,
+        "max_quantity": 10
+      },
+      "capability_ids": ["cap-catalog-search", "cap-catalog-get", "cap-order-create", "cap-order-status", "cap-payment-prepare", "cap-payment-status"]
+    },
+    {
+      "id": "ncp:offering:co:academia-belleza-sandra-spa:aceite-corporal-relajante",
+      "name": "Aceite corporal relajante 250ml",
+      "type": "product",
+      "description": "Aceite corporal con aroma de lavanda para masajes y cuidado de la piel.",
+      "images": [
+        { "url": "https://sandraspa.example/images/aceite-lavanda.jpg", "alt": "Aceite corporal relajante 250ml", "kind": "primary", "position": 0 }
+      ],
+      "price": { "amount": 52000, "currency": "COP", "unit": "unidad" },
+      "attributes": { "brand": "Sandra Beauty", "volume_ml": 250, "aroma": "lavanda" },
+      "availability": { "mode": "in_stock", "quantity": 30 },
+      "constraints": {
+        "min_quantity": 1,
+        "max_quantity": 20
+      },
+      "capability_ids": ["cap-catalog-search", "cap-catalog-get", "cap-order-create", "cap-order-status", "cap-payment-prepare", "cap-payment-status"]
+    },
+    {
+      "id": "ncp:offering:co:academia-belleza-sandra-spa:limpieza-facial-profunda",
+      "name": "Limpieza facial profunda",
+      "type": "service",
+      "description": "Limpieza facial profesional con exfoliación, mascarilla e hidratación.",
+      "images": [
+        { "url": "https://sandraspa.example/images/limpieza-facial.jpg", "alt": "Cabina de limpieza facial", "kind": "primary", "position": 0 }
+      ],
+      "price": { "amount": 110000, "currency": "COP", "unit": "sesion" },
+      "duration": { "value": 60, "unit": "minute" },
+      "variants": [
+        { "id": "facial-60", "name": "60 minutos", "price": { "amount": 110000, "currency": "COP" }, "attributes": { "duration_minutes": 60 } },
+        { "id": "facial-90", "name": "90 minutos (incluye masaje)", "price": { "amount": 155000, "currency": "COP" }, "attributes": { "duration_minutes": 90, "includes_massage": true } }
+      ],
+      "attributes": { "room_type": "cabina", "skin_type": "all" },
+      "availability": { "mode": "by_appointment", "timezone": "America/Bogota", "schedule": { "days": ["mon", "tue", "wed", "thu", "fri", "sat"], "from": "09:00", "to": "18:00" } },
+      "booking": {
+        "requires_reservation": true,
+        "advance_notice_hours": 4,
+        "slot_minutes": 60,
+        "min_party_size": 1,
+        "max_party_size": 2,
+        "cancellation_policy_ref": "cancellation-service",
+        "deposit_policy_ref": "deposit-service",
+        "no_show_policy_ref": "no-show-service"
+      },
+      "constraints": {
+        "party_size": { "min": 1, "max": 2 },
+        "limits": [
+          { "kind": "adult", "label": "Adultos", "min": 1, "max": 2 },
+          { "kind": "child", "label": "Niños (acompañante)", "min": 0, "max": 1, "max_age": 12, "attributes": { "requires_adult": true } },
+          { "kind": "pet", "label": "Mascotas", "min": 0, "max": 0, "allowed": false }
+        ],
+        "eligibility": { "min_age": 14, "requires_id": false },
+        "allowances": { "pets_allowed": false, "food_in_cabin": false },
+        "policy_refs": ["booking-window"]
+      },
+      "capability_ids": ["cap-availability-check", "cap-booking-quote", "cap-booking-hold", "cap-booking-create", "cap-booking-status", "cap-booking-cancel", "cap-payment-prepare", "cap-payment-status"],
+      "resource_ids": ["res-cabina-1", "res-esteticista-sandra"]
+    },
+    {
+      "id": "ncp:offering:co:academia-belleza-sandra-spa:masaje-relajante",
+      "name": "Masaje relajante corporal",
+      "type": "service",
+      "description": "Masaje corporal de relajación con aceites aromáticos.",
+      "images": [
+        { "url": "https://sandraspa.example/images/masaje-relajante.jpg", "alt": "Sala de masaje relajante", "kind": "primary", "position": 0 }
+      ],
+      "price": { "amount": 140000, "currency": "COP", "unit": "sesion" },
+      "duration": { "value": 60, "unit": "minute" },
+      "attributes": { "pressure": "medium", "room_type": "cabina" },
+      "availability": { "mode": "by_appointment", "timezone": "America/Bogota", "schedule": { "days": ["mon", "tue", "wed", "thu", "fri", "sat"], "from": "09:00", "to": "18:00" } },
+      "booking": {
+        "requires_reservation": true,
+        "advance_notice_hours": 6,
+        "slot_minutes": 60,
+        "min_party_size": 1,
+        "max_party_size": 1,
+        "cancellation_policy_ref": "cancellation-service",
+        "deposit_policy_ref": "deposit-service",
+        "no_show_policy_ref": "no-show-service"
+      },
+      "constraints": {
+        "party_size": { "min": 1, "max": 1 },
+        "limits": [
+          { "kind": "adult", "label": "Adulto", "min": 1, "max": 1 },
+          { "kind": "pet", "label": "Mascotas", "min": 0, "max": 0, "allowed": false }
+        ],
+        "eligibility": { "min_age": 18, "requires_id": false },
+        "allowances": { "pets_allowed": false },
+        "policy_refs": ["booking-window"]
+      },
+      "capability_ids": ["cap-availability-check", "cap-booking-quote", "cap-booking-hold", "cap-booking-create", "cap-booking-status", "cap-booking-cancel", "cap-payment-prepare", "cap-payment-status"],
+      "resource_ids": ["res-cabina-2", "res-terapeuta-lina"]
+    },
+    {
+      "id": "ncp:offering:co:academia-belleza-sandra-spa:manicure-spa",
+      "name": "Manicure SPA",
+      "type": "service",
+      "description": "Manicure completo con limpieza, limado, esmaltado e hidratación.",
+      "images": [
+        { "url": "https://sandraspa.example/images/manicure-spa.jpg", "alt": "Servicio de manicure SPA", "kind": "primary", "position": 0 }
+      ],
+      "price": { "amount": 45000, "currency": "COP", "unit": "sesion" },
+      "duration": { "value": 45, "unit": "minute" },
+      "variants": [
+        { "id": "manicure-tradicional", "name": "Tradicional", "price": { "amount": 45000, "currency": "COP" }, "attributes": { "esmalte": "tradicional" } },
+        { "id": "manicure-semi", "name": "Semipermanente", "price": { "amount": 70000, "currency": "COP" }, "attributes": { "esmalte": "semipermanente" } }
+      ],
+      "attributes": { "room_type": "sala-manicure" },
+      "availability": { "mode": "by_appointment", "timezone": "America/Bogota", "schedule": { "days": ["mon", "tue", "wed", "thu", "fri", "sat"], "from": "09:00", "to": "18:00" } },
+      "booking": {
+        "requires_reservation": true,
+        "advance_notice_hours": 2,
+        "slot_minutes": 45,
+        "min_party_size": 1,
+        "max_party_size": 2,
+        "cancellation_policy_ref": "cancellation-service",
+        "no_show_policy_ref": "no-show-service"
+      },
+      "constraints": {
+        "party_size": { "min": 1, "max": 2 },
+        "limits": [
+          { "kind": "adult", "label": "Adultos", "min": 1, "max": 2 },
+          { "kind": "pet", "label": "Mascotas", "min": 0, "max": 0, "allowed": false }
+        ],
+        "eligibility": { "min_age": 12 },
+        "allowances": { "pets_allowed": false },
+        "policy_refs": ["booking-window"]
+      },
+      "capability_ids": ["cap-availability-check", "cap-booking-quote", "cap-booking-hold", "cap-booking-create", "cap-booking-status", "cap-booking-cancel", "cap-payment-prepare", "cap-payment-status"],
+      "resource_ids": ["res-sala-manicure-1"]
+    }
+  ],
+  "localization": {
+    "languages": ["es-CO"],
+    "currencies": ["COP"]
+  },
+  "payment_methods": [
+    {
+      "id": "pm-cash",
+      "type": "cash",
+      "label": "Efectivo",
+      "provider": { "name": "Pago en tienda", "kind": "manual" },
+      "countries": ["CO"],
+      "currencies": ["COP"],
+      "supports_partial": false,
+      "payment_modes": ["full"],
+      "authorization": { "required": false, "mode": "none", "capture": "immediate" },
+      "conditions": { "description": "Solo en punto físico." },
+      "availability": { "enabled": true, "channels": ["in_store"] },
+      "integration_ref": "cap-payment-prepare",
+      "enabled": true
+    },
+    {
+      "id": "pm-wallet-p2p",
+      "type": "digital_wallet",
+      "label": "Billetera digital (transferencia P2P)",
+      "provider": { "name": "Billetera digital del comercio", "kind": "manual_wallet" },
+      "countries": ["CO"],
+      "currencies": ["COP"],
+      "supports_partial": true,
+      "payment_modes": ["full", "partial", "deposit"],
+      "authorization": { "required": true, "mode": "manual", "capture": "manual" },
+      "conditions": {
+        "description": "El comprador transfiere a la billetera indicada y adjunta comprobante. El vendedor verifica el ingreso y confirma.",
+        "manual_verification": true,
+        "proof_required": true
+      },
+      "availability": { "enabled": true, "channels": ["online", "chat", "in_store"] },
+      "integration_ref": "cap-payment-prepare",
+      "enabled": true,
+      "details": {
+        "wallet_brand": "Nequi",
+        "receiver_handle": "3000000000",
+        "receiver_name": "Academia de Belleza Sandra & SPA",
+        "account_type": "mobile_wallet",
+        "instructions": "Transfiere el monto exacto, guarda el comprobante y adjúntalo en la orden para verificación."
+      }
+    },
+    {
+      "id": "pm-card",
+      "type": "card",
+      "label": "Tarjeta débito/crédito",
+      "provider": { "name": "DemoPay", "kind": "psp" },
+      "countries": ["CO"],
+      "currencies": ["COP"],
+      "supports_partial": true,
+      "payment_modes": ["full", "partial", "deposit"],
+      "authorization": { "required": true, "mode": "automatic", "capture": "immediate" },
+      "conditions": { "min_amount": 10000, "description": "Pagos con tarjeta vía PSP." },
+      "availability": { "enabled": true, "channels": ["in_store", "online"] },
+      "integration_ref": "cap-payment-prepare",
+      "enabled": true
+    },
+    {
+      "id": "pm-bank-transfer",
+      "type": "bank_transfer",
+      "label": "Transferencia bancaria",
+      "provider": { "name": "Transferencia manual", "kind": "bank" },
+      "countries": ["CO"],
+      "currencies": ["COP"],
+      "supports_partial": true,
+      "payment_modes": ["full", "deposit"],
+      "authorization": { "required": true, "mode": "manual", "capture": "manual" },
+      "conditions": { "description": "Transferencia bancaria con comprobante y verificación manual." },
+      "availability": { "enabled": true, "channels": ["online"] },
+      "integration_ref": "cap-payment-prepare",
+      "enabled": true,
+      "details": { "account_type": "savings", "bank_name": "Banco Demo", "reference_hint": "Usa el ID de orden como referencia" }
+    }
+  ],
+  "policies": {
+    "cancellation-service": {
+      "type": "cancellation",
+      "description": "Cancelación de servicios SPA hasta 24 horas antes sin costo.",
+      "applies_to": ["service"],
+      "notice_hours": 24,
+      "refundable": true,
+      "refund_percent": 100,
+      "modifications_allowed": true,
+      "modification_deadline_hours": 12
+    },
+    "refund-product": {
+      "type": "refund",
+      "description": "Reembolso de productos sin abrir dentro de 5 días hábiles.",
+      "applies_to": ["product"],
+      "window_days": 5,
+      "refundable": true,
+      "refund_percent": 100,
+      "conditions": { "unopened": true, "proof_of_purchase_required": true }
+    },
+    "modification-service": {
+      "type": "modification",
+      "description": "Las citas pueden reprogramarse hasta 12 horas antes.",
+      "applies_to": ["service"],
+      "modifications_allowed": true,
+      "modification_deadline_hours": 12,
+      "notice_hours": 12
+    },
+    "deposit-service": {
+      "type": "deposit",
+      "description": "Servicios SPA requieren anticipo del 30% para confirmar la reserva.",
+      "applies_to": ["service"],
+      "deposit_required": true,
+      "deposit_percent": 30,
+      "currency": "COP",
+      "payment_timing": "at_booking",
+      "allowed_payment_method_ids": ["pm-wallet-p2p", "pm-card", "pm-bank-transfer"]
+    },
+    "no-show-service": {
+      "type": "no_show",
+      "description": "No presentación: se cobra el 50% del valor del servicio.",
+      "applies_to": ["service"],
+      "no_show_penalty_type": "percentage",
+      "no_show_fee_percent": 50,
+      "currency": "COP",
+      "no_show_conditions": { "grace_minutes": 10, "applies_after": "scheduled_start" }
+    },
+    "booking-window": {
+      "type": "booking_limit",
+      "description": "Las reservas deben hacerse con al menos 2 horas de anticipación y máximo 30 días.",
+      "applies_to": ["service"],
+      "min_lead_hours": 2,
+      "max_lead_days": 30,
+      "deadline_hours": 2
+    },
+    "payment-terms": {
+      "type": "payment",
+      "description": "Productos: pago completo. Servicios: anticipo para apartar y saldo al atender.",
+      "payment_timing": "mixed",
+      "stages": {
+        "full": {
+          "timing": "at_purchase",
+          "allowed_payment_method_ids": ["pm-cash", "pm-wallet-p2p", "pm-card", "pm-bank-transfer"],
+          "amount_type": "full",
+          "required": true,
+          "description": "Productos: pago completo al comprar."
+        },
+        "deposit": {
+          "timing": "at_booking",
+          "allowed_payment_method_ids": ["pm-wallet-p2p", "pm-card", "pm-bank-transfer"],
+          "amount_type": "percent",
+          "value": 30,
+          "currency": "COP",
+          "required": true,
+          "description": "Servicios: anticipo del 30% para apartar la cita."
+        },
+        "balance": {
+          "timing": "at_service",
+          "allowed_payment_method_ids": ["pm-cash", "pm-wallet-p2p", "pm-card"],
+          "amount_type": "remaining",
+          "required": true,
+          "description": "Servicios: saldo restante al momento de la atención."
+        }
+      },
+      "allowed_payment_method_ids": ["pm-cash", "pm-wallet-p2p", "pm-card", "pm-bank-transfer"]
+    },
+    "jurisdiction": {
+      "type": "jurisdiction_restriction",
+      "description": "Venta y atención solo en Colombia.",
+      "jurisdiction_restrictions": ["CO"]
+    }
+  },
+  "trust": {
+    "signature_policy": {
+      "profile": "SIG-H1",
+      "mode": "all",
+      "required_algs": ["Ed25519", "ML-DSA-65"],
+      "min_pq": 1,
+      "keyset_uri": "https://sandraspa.example/.well-known/ncp/keys.json"
+    }
+  },
+  "signatures": [
+    {
+      "protected": "eyJhbGciOiJFZDI1NTE5Iiwia2lkIjoibmNwOmtleTpzaGEyNTY6ZGVtb0VkMjU1MTlLZXlTYW5kcmFTcGEwMDAwMDAwMDAwMDAwMDAwIiwidHlwIjoibmNwLW1hbmlmZXN0K2p3cyIsImlhdCI6MTc5NzUxMzYwMCwibmNwLnNpZ3NldCI6WyJFZDI1NTE5IiwiTUwtRFNBLTY1Il0sImNyaXQiOlsibmNwLnNpZ3NldCJdfQ",
+      "signature": "PLACEHOLDER_NOT_A_REAL_ED25519_SIGNATURE"
+    },
+    {
+      "protected": "eyJhbGciOiJNTC1EU0EtNjUiLCJraWQiOiJuY3A6a2V5OnNoYTI1NjpkZW1vTWxEc2E2NUtleVNhbmRyYVNwYTAwMDAwMDAwMDAwMDAwMDAiLCJ0eXAiOiJuY3AtbWFuaWZlc3QrandzIiwiaWF0IjoxNzk3NTEzNjAwLCJuY3Auc2lnc2V0IjpbIkVkMjU1MTkiLCJNTC1EU0EtNjUiXSwiY3JpdCI6WyJuY3Auc2lnc2V0Il19",
+      "signature": "PLACEHOLDER_NOT_A_REAL_ML_DSA_65_SIGNATURE"
+    }
+  ]
+}
